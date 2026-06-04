@@ -1,0 +1,411 @@
+﻿@model List<ServisTakip.Web.Models.WorkOrderViewModel>
+
+@{
+    ViewData["Title"] = "İş Emirleri";
+
+    var totalOrders = Model.Count;
+    var waitingOrders = Model.Count(x => x.Status != "Başlandı" && x.Status != "Tamamlandı");
+    var startedOrders = Model.Count(x => x.Status == "Başlandı");
+    var completedOrders = Model.Count(x => x.Status == "Tamamlandı");
+    var totalLabor = Model.Sum(x => x.LaborCost);
+}
+
+<style>
+    .page-hero {
+        border-radius: 26px;
+        padding: 26px;
+        background: radial-gradient(circle at top right, rgba(111, 66, 193, .16), transparent 34%), linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+        border: 1px solid #e5e7eb;
+        box-shadow: 0 14px 38px rgba(15, 23, 42, .07);
+    }
+
+    .stat-card {
+        border: 0;
+        border-radius: 22px;
+        box-shadow: 0 14px 38px rgba(15, 23, 42, .07);
+        height: 100%;
+    }
+
+    .stat-icon {
+        width: 46px;
+        height: 46px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 21px;
+    }
+
+    .soft-blue {
+        background: rgba(13, 110, 253, .12);
+        color: #0d6efd;
+    }
+
+    .soft-orange {
+        background: rgba(255, 193, 7, .20);
+        color: #b58100;
+    }
+
+    .soft-green {
+        background: rgba(25, 135, 84, .13);
+        color: #198754;
+    }
+
+    .soft-purple {
+        background: rgba(111, 66, 193, .13);
+        color: #6f42c1;
+    }
+
+    .data-card {
+        border: 0;
+        border-radius: 24px;
+        box-shadow: 0 14px 38px rgba(15, 23, 42, .08);
+        overflow: hidden;
+    }
+
+    .table-modern thead th {
+        color: #64748b;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: .04em;
+        border-bottom: 1px solid #eef2f7;
+        background: #f8fafc;
+        padding-top: 14px;
+        padding-bottom: 14px;
+    }
+
+    .table-modern td {
+        border-bottom: 1px solid #f1f5f9;
+        padding-top: 15px;
+        padding-bottom: 15px;
+        vertical-align: middle;
+    }
+
+    .work-avatar {
+        width: 44px;
+        height: 44px;
+        border-radius: 16px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: #f5f3ff;
+        color: #6f42c1;
+        font-size: 20px;
+        flex-shrink: 0;
+    }
+
+    .technician-avatar {
+        width: 34px;
+        height: 34px;
+        border-radius: 13px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: #eff6ff;
+        color: #2563eb;
+        font-weight: 800;
+        font-size: 13px;
+        flex-shrink: 0;
+    }
+
+    .empty-state {
+        border-radius: 22px;
+        background: #f8fafc;
+        border: 1px dashed #cbd5e1;
+        padding: 46px;
+        text-align: center;
+    }
+
+    .btn-soft {
+        border-radius: 13px;
+        padding: 8px 12px;
+    }
+
+    .search-box {
+        border-radius: 16px;
+        border: 1px solid #e5e7eb;
+        padding: 11px 14px;
+    }
+
+        .search-box:focus {
+            box-shadow: 0 0 0 .25rem rgba(111, 66, 193, .10);
+            border-color: #c4b5fd;
+        }
+
+    .amount-text {
+        font-variant-numeric: tabular-nums;
+    }
+
+    .action-stack {
+        display: inline-flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        justify-content: flex-end;
+    }
+</style>
+
+<div class="page-hero mb-4">
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-start align-items-lg-center gap-3">
+        <div>
+            <div class="text-muted small mb-2">Teknik Operasyon / İş Emirleri</div>
+            <h3 class="fw-bold mb-1">İş Emirleri</h3>
+            <p class="text-muted mb-0">
+                Servis kayıtlarını teknisyenlere atayın, iş başlangıcını ve tamamlanma sürecini takip edin.
+            </p>
+        </div>
+
+        <a asp-controller="WorkOrders" asp-action="Create" class="btn btn-primary rounded-4 px-4">
+            + Yeni İş Emri
+        </a>
+    </div>
+</div>
+
+@if (ViewBag.Error != null)
+{
+    <div class="alert alert-danger border-0 shadow-sm rounded-4">
+        @ViewBag.Error
+    </div>
+}
+
+<div class="row g-3 mb-4">
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="text-muted small">Toplam İş Emri</div>
+                    <div class="h3 fw-bold mb-0">@totalOrders</div>
+                </div>
+                <div class="stat-icon soft-purple">🛠</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="text-muted small">Bekleyen</div>
+                    <div class="h3 fw-bold mb-0">@waitingOrders</div>
+                </div>
+                <div class="stat-icon soft-orange">⏳</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="text-muted small">Başlanan</div>
+                    <div class="h3 fw-bold mb-0">@startedOrders</div>
+                </div>
+                <div class="stat-icon soft-blue">⚙️</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="text-muted small">Tamamlanan</div>
+                    <div class="h3 fw-bold mb-0">@completedOrders</div>
+                </div>
+                <div class="stat-icon soft-green">✓</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card data-card">
+    <div class="card-body p-0">
+
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 p-4 border-bottom">
+            <div>
+                <h5 class="fw-bold mb-1">İş Emri Listesi</h5>
+                <div class="text-muted small">
+                    Toplam işçilik: <strong class="amount-text">@totalLabor.ToString("N2") ₺</strong>
+                </div>
+            </div>
+
+            <div style="min-width:300px;">
+                <input type="text"
+                       id="workOrderSearch"
+                       class="form-control search-box"
+                       placeholder="Servis no, müşteri, cihaz veya teknisyen ara..." />
+            </div>
+        </div>
+
+        @if (Model.Count == 0)
+        {
+            <div class="p-4">
+                <div class="empty-state">
+                    <div class="display-5 mb-3">🛠</div>
+                    <h5 class="fw-bold">Henüz iş emri yok</h5>
+                    <p class="text-muted mb-4">Servis kaydını teknisyene atayarak ilk iş emrini oluşturabilirsiniz.</p>
+                    <a asp-controller="WorkOrders" asp-action="Create" class="btn btn-primary rounded-4">
+                        Yeni İş Emri Oluştur
+                    </a>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover table-modern align-middle mb-0" id="workOrdersTable">
+                    <thead>
+                        <tr>
+                            <th>İş Emri</th>
+                            <th>Müşteri</th>
+                            <th>Cihaz</th>
+                            <th>Teknisyen</th>
+                            <th>Durum</th>
+                            <th>İşçilik</th>
+                            <th>Başlama</th>
+                            <th>Tamamlanma</th>
+                            <th class="text-end">İşlemler</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            var techInitial = string.IsNullOrWhiteSpace(item.TechnicianName)
+                            ? "T"
+                            : item.TechnicianName.Substring(0, 1).ToUpper();
+
+                            var statusClass = item.Status switch
+                            {
+                                            "Tamamlandı" => "bg-success-subtle text-success",
+                                            "Başlandı" => "bg-primary-subtle text-primary",
+                                _ => "bg-warning-subtle text-warning"
+                            };
+
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center gap-3">
+                                        <div class="work-avatar">🛠</div>
+                                        <div>
+                                            <div class="fw-semibold">@item.ServiceNumber</div>
+                                            <div class="small text-muted">İş Emri ID: @item.Id</div>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td>@item.CustomerName</td>
+
+                                <td>
+                                    <div class="fw-semibold">@item.BrandName @item.ModelName</div>
+                                    @if (!string.IsNullOrWhiteSpace(item.SerialNumber))
+                                    {
+                                        <div class="small text-muted">@item.SerialNumber</div>
+                                    }
+                                </td>
+
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="technician-avatar">@techInitial</div>
+                                        <span>@item.TechnicianName</span>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <span class="badge rounded-pill @statusClass">
+                                        @item.Status
+                                    </span>
+                                </td>
+
+                                <td class="fw-semibold amount-text">
+                                    @item.LaborCost.ToString("N2") ₺
+                                </td>
+
+                                <td>
+                                    @(item.StartedAt.HasValue
+                                                                ? item.StartedAt.Value.ToString("dd.MM.yyyy HH:mm")
+                                                                : "-")
+                                </td>
+
+                                <td>
+                                    @(item.CompletedAt.HasValue
+                                                                ? item.CompletedAt.Value.ToString("dd.MM.yyyy HH:mm")
+                                                                : "-")
+                                </td>
+
+                                <td class="text-end">
+                                    <div class="action-stack">
+                                        @if (item.Status != "Başlandı" && item.Status != "Tamamlandı")
+                                        {
+                                            <form asp-controller="WorkOrders"
+                                                  asp-action="Start"
+                                                  asp-route-id="@item.Id"
+                                                  method="post"
+                                                  class="d-inline">
+                                                <button type="submit" class="btn btn-sm btn-outline-success btn-soft">
+                                                    Başlat
+                                                </button>
+                                            </form>
+                                        }
+
+                                        @if (item.Status != "Tamamlandı")
+                                        {
+                                            <a asp-controller="WorkOrders"
+                                               asp-action="Complete"
+                                               asp-route-id="@item.Id"
+                                               class="btn btn-sm btn-outline-primary btn-soft">
+                                                Tamamla
+                                            </a>
+                                        }
+
+                                        <a asp-controller="WorkOrderParts"
+                                           asp-action="Index"
+                                           asp-route-workOrderId="@item.Id"
+                                           class="btn btn-sm btn-outline-dark btn-soft">
+                                            Parçalar
+                                        </a>
+
+                                        <a asp-controller="Attachments"
+                                           asp-action="ByWorkOrder"
+                                           asp-route-workOrderId="@item.Id"
+                                           class="btn btn-sm btn-outline-secondary btn-soft">
+                                            Dosyalar
+                                        </a>
+
+                                        <form asp-controller="WorkOrders"
+                                              asp-action="Delete"
+                                              asp-route-id="@item.Id"
+                                              method="post"
+                                              class="d-inline"
+                                              onsubmit="return confirm('Bu iş emrini silmek istediğinize emin misiniz?');">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger btn-soft">
+                                                Sil
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const searchInput = document.getElementById("workOrderSearch");
+        const table = document.getElementById("workOrdersTable");
+
+        if (searchInput && table) {
+            searchInput.addEventListener("input", function () {
+                const term = this.value.toLowerCase();
+                const rows = table.querySelectorAll("tbody tr");
+
+                rows.forEach(row => {
+                    const text = row.innerText.toLowerCase();
+                    row.style.display = text.includes(term) ? "" : "none";
+                });
+            });
+        }
+    </script>
+}

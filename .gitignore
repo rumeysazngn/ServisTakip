@@ -1,0 +1,46 @@
+## Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+## Build outputs
+bin/
+obj/
+[Bb]uild/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+
+## Rider / VS Code
+.idea/
+.vscode/
+
+## ASP.NET / .NET
+*.rsuser
+*.nupkg
+project.lock.json
+project.assets.json
+
+## Logs
+*.log
+logs/
+
+## OS files
+.DS_Store
+Thumbs.db
+
+## Secrets / Config
+appsettings.Development.json
+appsettings.Local.json
+secrets.json
+
+## Uploads
+wwwroot/uploads/
+uploads/
+
+## n8n / Docker local data
+.n8n/
+docker-data/

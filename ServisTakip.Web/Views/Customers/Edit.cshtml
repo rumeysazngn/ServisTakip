@@ -1,0 +1,223 @@
+﻿@model ServisTakip.Web.Models.CustomerViewModel
+
+@{
+    ViewData["Title"] = "Müşteri Düzenle";
+}
+
+<style>
+    .form-shell {
+        max-width: 1040px;
+        margin: 0 auto;
+    }
+
+    .form-hero {
+        border-radius: 26px;
+        padding: 26px;
+        background: radial-gradient(circle at top right, rgba(25, 135, 84, .14), transparent 34%), linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+        border: 1px solid #e5e7eb;
+        box-shadow: 0 14px 38px rgba(15, 23, 42, .07);
+    }
+
+    .form-card {
+        border: 0;
+        border-radius: 26px;
+        box-shadow: 0 14px 38px rgba(15, 23, 42, .08);
+        overflow: hidden;
+    }
+
+    .section-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        border-radius: 999px;
+        background: #ecfdf5;
+        color: #198754;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .form-control, .form-select {
+        border-radius: 15px;
+        padding: 12px 14px;
+        border-color: #e5e7eb;
+    }
+
+        .form-control:focus, .form-select:focus {
+            box-shadow: 0 0 0 .25rem rgba(25, 135, 84, .10);
+            border-color: #86efac;
+        }
+
+    .form-label {
+        font-weight: 700;
+        color: #334155;
+        font-size: 13px;
+    }
+
+    .profile-card {
+        border-radius: 22px;
+        background: #f8fafc;
+        border: 1px solid #eef2f7;
+        padding: 20px;
+    }
+
+    .profile-avatar {
+        width: 72px;
+        height: 72px;
+        border-radius: 24px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: #ecfdf5;
+        color: #198754;
+        font-size: 28px;
+        font-weight: 800;
+    }
+
+    .action-bar {
+        background: #f8fafc;
+        border-top: 1px solid #eef2f7;
+        padding: 18px 24px;
+    }
+</style>
+
+@{
+    var initial = string.IsNullOrWhiteSpace(Model.FullName)
+        ? "M"
+        : Model.FullName.Substring(0, 1).ToUpper();
+}
+
+<div class="form-shell">
+
+    <div class="form-hero mb-4">
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-start align-items-lg-center gap-3">
+            <div>
+                <div class="text-muted small mb-2">CRM / Kayıt Güncelleme</div>
+                <h3 class="fw-bold mb-1">Müşteri Düzenle</h3>
+                <p class="text-muted mb-0">@Model.FullName müşteri bilgilerini güncelleyin.</p>
+            </div>
+
+            <a asp-controller="Customers" asp-action="Index" class="btn btn-outline-secondary rounded-4">
+                Geri Dön
+            </a>
+        </div>
+    </div>
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger border-0 shadow-sm rounded-4">
+            @ViewBag.Error
+        </div>
+    }
+
+    <div class="card form-card">
+        <form asp-action="Edit" method="post">
+
+            <input type="hidden" asp-for="Id" />
+            <input type="hidden" asp-for="CreatedAt" />
+
+            <div class="card-body p-4">
+                <div class="section-pill mb-4">
+                    <span>✎</span>
+                    <span>Müşteri Güncelleme</span>
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-lg-8">
+                        <div class="row g-3">
+
+                            <div class="col-md-6">
+                                <label class="form-label">Müşteri Tipi</label>
+                                <select asp-for="CustomerType" class="form-select">
+                                    <option value="Bireysel">Bireysel</option>
+                                    <option value="Kurumsal">Kurumsal</option>
+                                </select>
+                                <span asp-validation-for="CustomerType" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Ad Soyad / Ünvan</label>
+                                <input asp-for="FullName" class="form-control" />
+                                <span asp-validation-for="FullName" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Telefon</label>
+                                <input asp-for="Phone" class="form-control" />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Email</label>
+                                <input asp-for="Email" class="form-control" />
+                                <span asp-validation-for="Email" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Vergi No</label>
+                                <input asp-for="TaxNumber" class="form-control" />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Durum</label>
+                                <select asp-for="IsActive" class="form-select">
+                                    <option value="true">Aktif</option>
+                                    <option value="false">Pasif</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-12">
+                                <label class="form-label">Adres</label>
+                                <textarea asp-for="Address" class="form-control" rows="4"></textarea>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <div class="col-lg-4">
+                        <div class="profile-card h-100">
+                            <div class="text-center mb-4">
+                                <div class="profile-avatar mb-3">@initial</div>
+                                <h6 class="fw-bold mb-1">@Model.FullName</h6>
+                                <div class="text-muted small">@Model.CustomerType</div>
+                            </div>
+
+                            <div class="d-flex justify-content-between py-2 border-bottom">
+                                <span class="small text-muted">Müşteri ID</span>
+                                <strong>@Model.Id</strong>
+                            </div>
+
+                            <div class="d-flex justify-content-between py-2 border-bottom">
+                                <span class="small text-muted">Durum</span>
+                                @if (Model.IsActive)
+                                {
+                                    <span class="badge bg-success-subtle text-success">Aktif</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary-subtle text-secondary">Pasif</span>
+                                }
+                            </div>
+
+                            <div class="d-flex justify-content-between py-2">
+                                <span class="small text-muted">Oluşturma</span>
+                                <strong class="small">@Model.CreatedAt.ToString("dd.MM.yyyy")</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="action-bar d-flex justify-content-end gap-2">
+                <a asp-controller="Customers" asp-action="Index" class="btn btn-outline-secondary rounded-4">
+                    Vazgeç
+                </a>
+
+                <button type="submit" class="btn btn-primary rounded-4 px-4">
+                    Güncelle
+                </button>
+            </div>
+
+        </form>
+    </div>
+
+</div>

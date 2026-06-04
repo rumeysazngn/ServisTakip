@@ -1,0 +1,360 @@
+﻿@model ServisTakip.Web.Models.WorkOrderPartViewModel
+
+@{
+    ViewData["Title"] = "Parça Ekle";
+}
+
+<style>
+    .form-shell {
+        max-width: 1080px;
+        margin: 0 auto;
+    }
+
+    .form-hero {
+        border-radius: 26px;
+        padding: 26px;
+        background: radial-gradient(circle at top right, rgba(245, 158, 11, .18), transparent 34%), linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+        border: 1px solid #e5e7eb;
+        box-shadow: 0 14px 38px rgba(15, 23, 42, .07);
+    }
+
+    .form-card {
+        border: 0;
+        border-radius: 26px;
+        box-shadow: 0 14px 38px rgba(15, 23, 42, .08);
+        overflow: hidden;
+    }
+
+    .section-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        border-radius: 999px;
+        background: #fff7ed;
+        color: #f59e0b;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .form-control, .form-select {
+        border-radius: 15px;
+        padding: 12px 14px;
+        border-color: #e5e7eb;
+    }
+
+        .form-control:focus, .form-select:focus {
+            box-shadow: 0 0 0 .25rem rgba(245, 158, 11, .12);
+            border-color: #fcd34d;
+        }
+
+        .form-control[readonly] {
+            background: #f8fafc;
+        }
+
+    .form-label {
+        font-weight: 700;
+        color: #334155;
+        font-size: 13px;
+    }
+
+    .helper-card {
+        border-radius: 22px;
+        background: #f8fafc;
+        border: 1px solid #eef2f7;
+        padding: 20px;
+    }
+
+    .summary-card {
+        border-radius: 22px;
+        background: linear-gradient(135deg, #111827 0%, #1f2937 100%);
+        color: white;
+        padding: 22px;
+        box-shadow: 0 18px 42px rgba(15, 23, 42, .16);
+    }
+
+    .summary-value {
+        font-size: 30px;
+        font-weight: 800;
+        letter-spacing: -.03em;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .action-bar {
+        background: #f8fafc;
+        border-top: 1px solid #eef2f7;
+        padding: 18px 24px;
+    }
+
+    .stock-indicator {
+        border-radius: 18px;
+        background: #fff7ed;
+        border: 1px solid #fed7aa;
+        color: #9a3412;
+        padding: 13px 15px;
+    }
+
+    .money-input {
+        font-weight: 700;
+    }
+</style>
+
+<div class="form-shell">
+
+    <div class="form-hero mb-4">
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-start align-items-lg-center gap-3">
+            <div>
+                <div class="text-muted small mb-2">Teknik Operasyon / Parça Kullanımı</div>
+                <h3 class="fw-bold mb-1">İş Emrine Parça Ekle</h3>
+                <p class="text-muted mb-0">
+                    Kullanılan yedek parçayı seçin, miktarı girin ve stoktan otomatik düşürün.
+                </p>
+            </div>
+
+            <a asp-controller="WorkOrderParts"
+               asp-action="Index"
+               asp-route-workOrderId="@Model.WorkOrderId"
+               class="btn btn-outline-secondary rounded-4">
+                Geri Dön
+            </a>
+        </div>
+    </div>
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger border-0 shadow-sm rounded-4">
+            @ViewBag.Error
+        </div>
+    }
+
+    <div class="card form-card">
+        <form asp-action="Create" method="post">
+
+            <div class="card-body p-4">
+                <div class="section-pill mb-4">
+                    <span>📦</span>
+                    <span>Parça Bilgileri</span>
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-lg-8">
+                        <div class="row g-3">
+
+                            <div class="col-md-12">
+                                <label class="form-label">İş Emri</label>
+
+                                @if (Model.WorkOrderId > 0)
+                                {
+                                    <input type="hidden" asp-for="WorkOrderId" />
+
+                                    <input class="form-control"
+                                           value="@Model.ServiceNumber - @Model.CustomerName - @Model.DeviceName"
+                                           readonly />
+                                }
+                                else
+                                {
+                                    <select asp-for="WorkOrderId" class="form-select">
+                                        <option value="">İş emri seçiniz</option>
+                                        @foreach (var workOrder in Model.WorkOrders)
+                                        {
+                                            <option value="@workOrder.Id">
+                                                @workOrder.ServiceNumber - @workOrder.CustomerName - @workOrder.BrandName @workOrder.ModelName
+                                            </option>
+                                        }
+                                    </select>
+                                }
+
+                                <span asp-validation-for="WorkOrderId" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-12">
+                                <label class="form-label">Parça</label>
+                                <select asp-for="PartId" class="form-select" id="partSelect">
+                                    <option value="">Parça seçiniz</option>
+                                    @foreach (var part in Model.Parts)
+                                    {
+                                        <option value="@part.Id"
+                                                data-price="@part.UnitPrice"
+                                                data-stock="@part.StockQuantity"
+                                                data-code="@part.PartCode"
+                                                data-name="@part.Name">
+                                            @part.PartCode - @part.Name | Stok: @part.StockQuantity | @part.UnitPrice.ToString("N2") ₺
+                                        </option>
+                                    }
+                                </select>
+                                <span asp-validation-for="PartId" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label">Adet</label>
+                                <input asp-for="Quantity"
+                                       type="number"
+                                       min="1"
+                                       class="form-control"
+                                       id="quantityInput" />
+                                <span asp-validation-for="Quantity" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label">Birim Fiyat</label>
+                                <input asp-for="UnitPrice"
+                                       type="number"
+                                       step="0.01"
+                                       class="form-control money-input"
+                                       id="unitPriceInput"
+                                       readonly />
+                                <span asp-validation-for="UnitPrice" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label">Tahmini Toplam</label>
+                                <input type="text"
+                                       class="form-control money-input"
+                                       id="totalPriceInput"
+                                       readonly />
+                            </div>
+
+                            <div class="col-md-12">
+                                <div class="stock-indicator">
+                                    <div class="fw-semibold">Stok Bilgilendirme</div>
+                                    <div class="small" id="stockInfo">
+                                        Parça seçildiğinde mevcut stok bilgisi burada görüntülenir.
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-12">
+                                <div class="alert alert-warning border-0 rounded-4 mb-0">
+                                    <div class="fw-semibold">Otomatik stok hareketi</div>
+                                    <div class="small">
+                                        Parça eklendiğinde stok miktarı API tarafından otomatik düşürülecek.
+                                        Parça silinirse stok iadesi yapılacaktır.
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <div class="col-lg-4">
+                        <div class="summary-card mb-3">
+                            <div class="text-white-50 small mb-1">Tahmini Parça Tutarı</div>
+                            <div class="summary-value" id="summaryTotal">0,00 ₺</div>
+                            <div class="text-white-50 small mt-2">
+                                Seçilen parça ve adede göre hesaplanır.
+                            </div>
+                        </div>
+
+                        <div class="helper-card">
+                            <h6 class="fw-bold mb-3">Parça Kullanım Akışı</h6>
+
+                            <div class="small text-muted mb-3">
+                                Parça kullanımı iş emriyle ilişkilendirilir ve servis maliyetine dahil edilir.
+                            </div>
+
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <span class="badge bg-warning-subtle text-warning">1</span>
+                                <span class="small">İş emrini kontrol et</span>
+                            </div>
+
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <span class="badge bg-warning-subtle text-warning">2</span>
+                                <span class="small">Kullanılan parçayı seç</span>
+                            </div>
+
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <span class="badge bg-warning-subtle text-warning">3</span>
+                                <span class="small">Adedi gir</span>
+                            </div>
+
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="badge bg-warning-subtle text-warning">4</span>
+                                <span class="small">Stok düşümünü onayla</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="action-bar d-flex justify-content-end gap-2">
+                <a asp-controller="WorkOrderParts"
+                   asp-action="Index"
+                   asp-route-workOrderId="@Model.WorkOrderId"
+                   class="btn btn-outline-secondary rounded-4">
+                    Vazgeç
+                </a>
+
+                <button type="submit" class="btn btn-primary rounded-4 px-4">
+                    Parçayı Ekle
+                </button>
+            </div>
+
+        </form>
+    </div>
+
+</div>
+
+@section Scripts {
+    <script>
+        const partSelect = document.getElementById("partSelect");
+        const quantityInput = document.getElementById("quantityInput");
+        const unitPriceInput = document.getElementById("unitPriceInput");
+        const totalPriceInput = document.getElementById("totalPriceInput");
+        const summaryTotal = document.getElementById("summaryTotal");
+        const stockInfo = document.getElementById("stockInfo");
+
+        function formatCurrency(value) {
+            return value.toLocaleString("tr-TR", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }) + " ₺";
+        }
+
+        function calculateTotal() {
+            const quantity = parseFloat(quantityInput.value || "0");
+            const unitPrice = parseFloat(unitPriceInput.value || "0");
+            const total = quantity * unitPrice;
+
+            const formatted = formatCurrency(total);
+
+            totalPriceInput.value = formatted;
+            summaryTotal.innerText = formatted;
+        }
+
+        function updatePartInfo() {
+            const selected = partSelect.options[partSelect.selectedIndex];
+
+            const price = selected.getAttribute("data-price");
+            const stock = selected.getAttribute("data-stock");
+            const code = selected.getAttribute("data-code");
+            const name = selected.getAttribute("data-name");
+
+            if (price) {
+                unitPriceInput.value = price.toString().replace(",", ".");
+            }
+            else {
+                unitPriceInput.value = "";
+            }
+
+            if (stock && code && name) {
+                stockInfo.innerText = `${code} - ${name} için mevcut stok: ${stock} adet.`;
+            }
+            else {
+                stockInfo.innerText = "Parça seçildiğinde mevcut stok bilgisi burada görüntülenir.";
+            }
+
+            calculateTotal();
+        }
+
+        if (partSelect) {
+            partSelect.addEventListener("change", updatePartInfo);
+        }
+
+        if (quantityInput) {
+            quantityInput.addEventListener("input", calculateTotal);
+        }
+
+        calculateTotal();
+        updatePartInfo();
+    </script>
+}

@@ -1,0 +1,602 @@
+﻿@model ServisTakip.Web.Models.LoginViewModel
+
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <title>Servis Takip - Giriş</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-soft: rgba(37, 99, 235, .12);
+            --dark: #0f172a;
+            --muted: #64748b;
+            --border: #e5e7eb;
+            --bg: #f4f7fb;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: radial-gradient(circle at top left, rgba(37, 99, 235, .16), transparent 32%), radial-gradient(circle at bottom right, rgba(6, 182, 212, .14), transparent 32%), var(--bg);
+            color: #111827;
+        }
+
+        .login-shell {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding: 28px;
+        }
+
+        .login-wrapper {
+            width: 100%;
+            max-width: 1180px;
+            margin: 0 auto;
+        }
+
+        .login-card {
+            border: 0;
+            border-radius: 32px;
+            overflow: hidden;
+            box-shadow: 0 28px 70px rgba(15, 23, 42, .16);
+            background: #fff;
+        }
+
+        .login-visual {
+            position: relative;
+            min-height: 650px;
+            padding: 42px;
+            color: white;
+            background: radial-gradient(circle at top right, rgba(59, 130, 246, .50), transparent 34%), radial-gradient(circle at bottom left, rgba(6, 182, 212, .28), transparent 34%), linear-gradient(135deg, #0f172a 0%, #111827 48%, #1e293b 100%);
+            overflow: hidden;
+        }
+
+            .login-visual::before {
+                content: "";
+                position: absolute;
+                width: 320px;
+                height: 320px;
+                right: -130px;
+                bottom: -130px;
+                border-radius: 999px;
+                background: rgba(255, 255, 255, .08);
+            }
+
+            .login-visual::after {
+                content: "";
+                position: absolute;
+                width: 180px;
+                height: 180px;
+                left: -70px;
+                top: 140px;
+                border-radius: 999px;
+                background: rgba(255, 255, 255, .06);
+            }
+
+        .brand-mark {
+            width: 54px;
+            height: 54px;
+            border-radius: 19px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #3b82f6, #06b6d4);
+            box-shadow: 0 14px 34px rgba(37, 99, 235, .42);
+            font-weight: 900;
+            color: white;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            font-weight: 900;
+            letter-spacing: -.04em;
+            line-height: 1.05;
+            margin: 0;
+        }
+
+        .visual-content {
+            position: relative;
+            z-index: 2;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .visual-main {
+            margin-top: auto;
+            margin-bottom: auto;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border-radius: 999px;
+            padding: 8px 13px;
+            background: rgba(255, 255, 255, .12);
+            color: rgba(255, 255, 255, .86);
+            font-size: 13px;
+            font-weight: 700;
+            backdrop-filter: blur(10px);
+        }
+
+        .visual-title {
+            font-size: clamp(34px, 4vw, 52px);
+            font-weight: 900;
+            letter-spacing: -.05em;
+            line-height: 1.02;
+            margin-top: 22px;
+            margin-bottom: 18px;
+        }
+
+        .visual-text {
+            color: rgba(255, 255, 255, .68);
+            max-width: 520px;
+            font-size: 16px;
+            line-height: 1.7;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+            margin-top: 34px;
+        }
+
+        .feature-card {
+            border-radius: 20px;
+            padding: 16px;
+            background: rgba(255, 255, 255, .08);
+            border: 1px solid rgba(255, 255, 255, .10);
+            backdrop-filter: blur(12px);
+        }
+
+        .feature-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 14px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, .12);
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+
+        .login-form-area {
+            min-height: 650px;
+            display: flex;
+            align-items: center;
+            padding: 46px;
+            background: radial-gradient(circle at top right, rgba(37, 99, 235, .06), transparent 32%), #ffffff;
+        }
+
+        .form-box {
+            width: 100%;
+            max-width: 430px;
+            margin: 0 auto;
+        }
+
+        .form-title {
+            font-size: 30px;
+            font-weight: 900;
+            letter-spacing: -.04em;
+            color: var(--dark);
+            margin-bottom: 6px;
+        }
+
+        .form-subtitle {
+            color: var(--muted);
+            margin-bottom: 28px;
+        }
+
+        .form-label {
+            font-weight: 700;
+            color: #334155;
+            font-size: 13px;
+        }
+
+        .input-wrap {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            z-index: 2;
+        }
+
+        .form-control {
+            border-radius: 16px;
+            border-color: var(--border);
+            padding: 13px 14px 13px 42px;
+            min-height: 50px;
+            background: #f8fafc;
+        }
+
+            .form-control:focus {
+                background: #fff;
+                border-color: #93c5fd;
+                box-shadow: 0 0 0 .25rem rgba(37, 99, 235, .10);
+            }
+
+        .password-toggle {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: 0;
+            background: transparent;
+            color: #64748b;
+            font-size: 13px;
+            font-weight: 700;
+            padding: 6px 8px;
+        }
+
+        .password-input {
+            padding-right: 72px;
+        }
+
+        .login-btn {
+            border: 0;
+            min-height: 52px;
+            border-radius: 17px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #2563eb, #3b82f6);
+            box-shadow: 0 16px 34px rgba(37, 99, 235, .28);
+        }
+
+            .login-btn:hover {
+                background: linear-gradient(135deg, #1d4ed8, #2563eb);
+                transform: translateY(-1px);
+            }
+
+        .alert-modern {
+            border: 0;
+            border-radius: 18px;
+            padding: 14px 16px;
+            box-shadow: 0 10px 26px rgba(220, 53, 69, .10);
+        }
+
+        .test-users {
+            border-radius: 22px;
+            background: #f8fafc;
+            border: 1px solid #eef2f7;
+            padding: 18px;
+            margin-top: 24px;
+        }
+
+        .test-user-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+            .test-user-row:last-child {
+                border-bottom: 0;
+                padding-bottom: 0;
+            }
+
+            .test-user-row:first-of-type {
+                padding-top: 0;
+            }
+
+        .role-pill {
+            border-radius: 999px;
+            padding: 5px 9px;
+            background: var(--primary-soft);
+            color: var(--primary);
+            font-size: 12px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .copy-btn {
+            border: 0;
+            border-radius: 11px;
+            background: #fff;
+            color: #334155;
+            padding: 6px 9px;
+            font-size: 12px;
+            font-weight: 700;
+            border: 1px solid #e5e7eb;
+        }
+
+            .copy-btn:hover {
+                background: #111827;
+                color: #fff;
+            }
+
+        .footer-note {
+            color: #94a3b8;
+            font-size: 12px;
+            text-align: center;
+            margin-top: 22px;
+        }
+
+        @@media (max-width: 991.98px) {
+            .login-visual {
+                min-height: auto;
+                padding: 32px;
+            }
+
+            .login-form-area {
+                min-height: auto;
+                padding: 32px;
+            }
+
+            .feature-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @@media (max-width: 575.98px) {
+            .login-shell {
+                padding: 14px;
+            }
+
+            .login-card {
+                border-radius: 24px;
+            }
+
+            .login-visual,
+            .login-form-area {
+                padding: 24px;
+            }
+
+            .test-user-row {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="login-shell">
+        <div class="login-wrapper">
+            <div class="card login-card">
+                <div class="row g-0">
+
+                    <div class="col-lg-6 d-none d-lg-block">
+                        <section class="login-visual">
+                            <div class="visual-content">
+
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="brand-mark">ST</div>
+                                    <div>
+                                        <h4 class="brand-title">Servis Takip</h4>
+                                        <div class="text-white-50 small">Teknik servis yönetim sistemi</div>
+                                    </div>
+                                </div>
+
+                                <div class="visual-main">
+                                    <div class="hero-badge">
+                                        <span>●</span>
+                                        <span>Kurumsal Operasyon Paneli</span>
+                                    </div>
+
+                                    <h1 class="visual-title">
+                                        Servis süreçlerinizi tek merkezden yönetin.
+                                    </h1>
+
+                                    <p class="visual-text">
+                                        Müşteri, cihaz, servis kaydı, iş emri, stok ve faturalama süreçlerini
+                                        modern ve güvenli bir panel üzerinden takip edin.
+                                    </p>
+
+                                    <div class="feature-grid">
+                                        <div class="feature-card">
+                                            <div class="feature-icon">🧰</div>
+                                            <div class="fw-bold">Servis Takibi</div>
+                                            <div class="small text-white-50">Kayıt, durum ve iş emri yönetimi</div>
+                                        </div>
+
+                                        <div class="feature-card">
+                                            <div class="feature-icon">📦</div>
+                                            <div class="fw-bold">Stok Kontrolü</div>
+                                            <div class="small text-white-50">Parça kullanımı ve kritik stok takibi</div>
+                                        </div>
+
+                                        <div class="feature-card">
+                                            <div class="feature-icon">🧾</div>
+                                            <div class="fw-bold">Faturalama</div>
+                                            <div class="small text-white-50">Tahsilat ve fatura süreçleri</div>
+                                        </div>
+
+                                        <div class="feature-card">
+                                            <div class="feature-icon">📊</div>
+                                            <div class="fw-bold">Raporlama</div>
+                                            <div class="small text-white-50">Operasyon ve finansal analizler</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="small text-white-50">
+                                    © @DateTime.Now.Year Servis Takip
+                                </div>
+
+                            </div>
+                        </section>
+                    </div>
+
+                    <div class="col-lg-6">
+                        <section class="login-form-area">
+
+                            <div class="form-box">
+
+                                <div class="d-lg-none d-flex align-items-center gap-3 mb-4">
+                                    <div class="brand-mark">ST</div>
+                                    <div>
+                                        <h4 class="brand-title text-dark">Servis Takip</h4>
+                                        <div class="text-muted small">Teknik servis yönetim sistemi</div>
+                                    </div>
+                                </div>
+
+                                <div class="mb-4">
+                                    <h2 class="form-title">Hoş geldiniz</h2>
+                                    <p class="form-subtitle">
+                                        Yönetim paneline erişmek için kullanıcı bilgilerinizi girin.
+                                    </p>
+                                </div>
+
+                                @if (ViewBag.Error != null)
+                                {
+                                    <div class="alert alert-danger alert-modern">
+                                        <div class="fw-semibold">Giriş başarısız</div>
+                                        <div class="small">@ViewBag.Error</div>
+                                    </div>
+                                }
+
+                                <form asp-action="Login" method="post">
+
+                                    <div class="mb-3">
+                                        <label class="form-label">Email</label>
+                                        <div class="input-wrap">
+                                            <span class="input-icon">✉</span>
+                                            <input asp-for="Email"
+                                                   class="form-control"
+                                                   autocomplete="username"
+                                                   placeholder="admin@servistakip.com" />
+                                        </div>
+                                        <span asp-validation-for="Email" class="text-danger small"></span>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">Şifre</label>
+                                        <div class="input-wrap">
+                                            <span class="input-icon">🔒</span>
+                                            <input asp-for="Password"
+                                                   type="password"
+                                                   class="form-control password-input"
+                                                   autocomplete="current-password"
+                                                   placeholder="Şifrenizi girin"
+                                                   id="passwordInput" />
+
+                                            <button type="button"
+                                                    class="password-toggle"
+                                                    id="passwordToggle">
+                                                Göster
+                                            </button>
+                                        </div>
+                                        <span asp-validation-for="Password" class="text-danger small"></span>
+                                    </div>
+
+                                    <button type="submit" class="btn btn-primary login-btn w-100 mt-2">
+                                        Giriş Yap
+                                    </button>
+
+                                </form>
+
+                                <div class="test-users">
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <div>
+                                            <div class="fw-bold">Test Kullanıcıları</div>
+                                            <div class="small text-muted">Şifre tüm kullanıcılar için: <strong>123456</strong></div>
+                                        </div>
+                                    </div>
+
+                                    <div class="test-user-row">
+                                        <div>
+                                            <div class="fw-semibold">admin@servistakip.com</div>
+                                            <div class="small text-muted">Sistem yöneticisi</div>
+                                        </div>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="role-pill">Admin</span>
+                                            <button type="button" class="copy-btn" data-email="admin@servistakip.com">Doldur</button>
+                                        </div>
+                                    </div>
+
+                                    <div class="test-user-row">
+                                        <div>
+                                            <div class="fw-semibold">mehmet@servistakip.com</div>
+                                            <div class="small text-muted">Teknisyen hesabı</div>
+                                        </div>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="role-pill">Teknisyen</span>
+                                            <button type="button" class="copy-btn" data-email="mehmet@servistakip.com">Doldur</button>
+                                        </div>
+                                    </div>
+
+                                    <div class="test-user-row">
+                                        <div>
+                                            <div class="fw-semibold">zeynep@servistakip.com</div>
+                                            <div class="small text-muted">Muhasebe hesabı</div>
+                                        </div>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="role-pill">Muhasebe</span>
+                                            <button type="button" class="copy-btn" data-email="zeynep@servistakip.com">Doldur</button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="footer-note">
+                                    Güvenli oturum için giriş bilgileriniz JWT ile doğrulanır.
+                                </div>
+
+                            </div>
+
+                        </section>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const passwordInput = document.getElementById("passwordInput");
+        const passwordToggle = document.getElementById("passwordToggle");
+
+        if (passwordInput && passwordToggle) {
+            passwordToggle.addEventListener("click", function () {
+                const isPassword = passwordInput.type === "password";
+
+                passwordInput.type = isPassword ? "text" : "password";
+                passwordToggle.innerText = isPassword ? "Gizle" : "Göster";
+            });
+        }
+
+        const fillButtons = document.querySelectorAll(".copy-btn");
+        const emailInput = document.querySelector("[name='Email']");
+        const passwordField = document.querySelector("[name='Password']");
+
+        fillButtons.forEach(button => {
+            button.addEventListener("click", function () {
+                const email = this.getAttribute("data-email");
+
+                if (emailInput) {
+                    emailInput.value = email;
+                }
+
+                if (passwordField) {
+                    passwordField.value = "123456";
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>

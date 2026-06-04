@@ -1,0 +1,335 @@
+﻿@model List<ServisTakip.Web.Models.DeviceViewModel>
+
+@{
+    ViewData["Title"] = "Cihazlar";
+
+    var totalDevices = Model.Count;
+    var warrantyActive = Model.Count(x => x.WarrantyEndDate.HasValue && x.WarrantyEndDate.Value.Date >= DateTime.Today);
+    var warrantyExpired = Model.Count(x => x.WarrantyEndDate.HasValue && x.WarrantyEndDate.Value.Date < DateTime.Today);
+    var noWarrantyInfo = Model.Count(x => !x.WarrantyEndDate.HasValue);
+}
+
+<style>
+    .page-hero {
+        border-radius: 26px;
+        padding: 26px;
+        background: radial-gradient(circle at top right, rgba(14, 165, 233, .16), transparent 34%), linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+        border: 1px solid #e5e7eb;
+        box-shadow: 0 14px 38px rgba(15, 23, 42, .07);
+    }
+
+    .stat-card {
+        border: 0;
+        border-radius: 22px;
+        box-shadow: 0 14px 38px rgba(15, 23, 42, .07);
+        height: 100%;
+    }
+
+    .stat-icon {
+        width: 46px;
+        height: 46px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 21px;
+    }
+
+    .soft-blue {
+        background: rgba(13, 110, 253, .12);
+        color: #0d6efd;
+    }
+
+    .soft-green {
+        background: rgba(25, 135, 84, .13);
+        color: #198754;
+    }
+
+    .soft-red {
+        background: rgba(220, 53, 69, .13);
+        color: #dc3545;
+    }
+
+    .soft-gray {
+        background: rgba(100, 116, 139, .13);
+        color: #64748b;
+    }
+
+    .data-card {
+        border: 0;
+        border-radius: 24px;
+        box-shadow: 0 14px 38px rgba(15, 23, 42, .08);
+        overflow: hidden;
+    }
+
+    .table-modern thead th {
+        color: #64748b;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: .04em;
+        border-bottom: 1px solid #eef2f7;
+        background: #f8fafc;
+        padding-top: 14px;
+        padding-bottom: 14px;
+    }
+
+    .table-modern td {
+        border-bottom: 1px solid #f1f5f9;
+        padding-top: 15px;
+        padding-bottom: 15px;
+        vertical-align: middle;
+    }
+
+    .device-avatar {
+        width: 44px;
+        height: 44px;
+        border-radius: 16px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: #eff6ff;
+        color: #2563eb;
+        font-size: 20px;
+        flex-shrink: 0;
+    }
+
+    .empty-state {
+        border-radius: 22px;
+        background: #f8fafc;
+        border: 1px dashed #cbd5e1;
+        padding: 46px;
+        text-align: center;
+    }
+
+    .btn-soft {
+        border-radius: 13px;
+        padding: 8px 12px;
+    }
+
+    .search-box {
+        border-radius: 16px;
+        border: 1px solid #e5e7eb;
+        padding: 11px 14px;
+    }
+
+        .search-box:focus {
+            box-shadow: 0 0 0 .25rem rgba(37, 99, 235, .10);
+            border-color: #93c5fd;
+        }
+</style>
+
+<div class="page-hero mb-4">
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-start align-items-lg-center gap-3">
+        <div>
+            <div class="text-muted small mb-2">Varlık Yönetimi / Cihazlar</div>
+            <h3 class="fw-bold mb-1">Cihazlar</h3>
+            <p class="text-muted mb-0">
+                Müşterilere ait cihazları, garanti bilgilerini ve seri numaralarını yönetin.
+            </p>
+        </div>
+
+        <a asp-controller="Devices" asp-action="Create" class="btn btn-primary rounded-4 px-4">
+            + Yeni Cihaz
+        </a>
+    </div>
+</div>
+
+@if (ViewBag.Error != null)
+{
+    <div class="alert alert-danger border-0 shadow-sm rounded-4">
+        @ViewBag.Error
+    </div>
+}
+
+<div class="row g-3 mb-4">
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="text-muted small">Toplam Cihaz</div>
+                    <div class="h3 fw-bold mb-0">@totalDevices</div>
+                </div>
+                <div class="stat-icon soft-blue">💻</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="text-muted small">Garantisi Aktif</div>
+                    <div class="h3 fw-bold mb-0">@warrantyActive</div>
+                </div>
+                <div class="stat-icon soft-green">✓</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="text-muted small">Garanti Bitti</div>
+                    <div class="h3 fw-bold mb-0">@warrantyExpired</div>
+                </div>
+                <div class="stat-icon soft-red">!</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="text-muted small">Bilgi Yok</div>
+                    <div class="h3 fw-bold mb-0">@noWarrantyInfo</div>
+                </div>
+                <div class="stat-icon soft-gray">?</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card data-card">
+    <div class="card-body p-0">
+
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 p-4 border-bottom">
+            <div>
+                <h5 class="fw-bold mb-1">Cihaz Listesi</h5>
+                <div class="text-muted small">Kayıtlı cihazları görüntüleyin, düzenleyin veya silin.</div>
+            </div>
+
+            <div style="min-width:280px;">
+                <input type="text"
+                       id="deviceSearch"
+                       class="form-control search-box"
+                       placeholder="Müşteri, marka, model veya seri no ara..." />
+            </div>
+        </div>
+
+        @if (Model.Count == 0)
+        {
+            <div class="p-4">
+                <div class="empty-state">
+                    <div class="display-5 mb-3">💻</div>
+                    <h5 class="fw-bold">Henüz cihaz kaydı yok</h5>
+                    <p class="text-muted mb-4">Müşteriye ait ilk cihazı kaydederek servis sürecine başlayabilirsiniz.</p>
+                    <a asp-controller="Devices" asp-action="Create" class="btn btn-primary rounded-4">
+                        Yeni Cihaz Oluştur
+                    </a>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover table-modern align-middle mb-0" id="devicesTable">
+                    <thead>
+                        <tr>
+                            <th>Cihaz</th>
+                            <th>Müşteri</th>
+                            <th>Seri No</th>
+                            <th>Satın Alma</th>
+                            <th>Garanti Durumu</th>
+                            <th class="text-end">İşlemler</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var device in Model)
+                        {
+                            var warrantyText = "-";
+                            var warrantyBadgeClass = "bg-secondary-subtle text-secondary";
+
+                            if (device.WarrantyEndDate.HasValue)
+                            {
+                                if (device.WarrantyEndDate.Value.Date >= DateTime.Today)
+                                {
+                                    warrantyText = $"Aktif - {device.WarrantyEndDate.Value:dd.MM.yyyy}";
+                                    warrantyBadgeClass = "bg-success-subtle text-success";
+                                }
+                                else
+                                {
+                                    warrantyText = $"Bitti - {device.WarrantyEndDate.Value:dd.MM.yyyy}";
+                                    warrantyBadgeClass = "bg-danger-subtle text-danger";
+                                }
+                            }
+
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center gap-3">
+                                        <div class="device-avatar">💻</div>
+                                        <div>
+                                            <div class="fw-semibold">@device.BrandName @device.ModelName</div>
+                                            <div class="small text-muted">Cihaz ID: @device.Id</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>@device.CustomerName</td>
+                                <td>
+                                    @if (string.IsNullOrWhiteSpace(device.SerialNumber))
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="fw-semibold">@device.SerialNumber</span>
+                                    }
+                                </td>
+                                <td>
+                                    @(device.PurchaseDate.HasValue
+                                                                ? device.PurchaseDate.Value.ToString("dd.MM.yyyy")
+                                                                : "-")
+                                </td>
+                                <td>
+                                    <span class="badge rounded-pill @warrantyBadgeClass">
+                                        @warrantyText
+                                    </span>
+                                </td>
+                                <td class="text-end">
+                                    <a asp-controller="Devices"
+                                       asp-action="Edit"
+                                       asp-route-id="@device.Id"
+                                       class="btn btn-sm btn-outline-primary btn-soft">
+                                        Düzenle
+                                    </a>
+
+                                    <form asp-controller="Devices"
+                                          asp-action="Delete"
+                                          asp-route-id="@device.Id"
+                                          method="post"
+                                          class="d-inline"
+                                          onsubmit="return confirm('Bu cihazı silmek istediğinize emin misiniz?');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger btn-soft">
+                                            Sil
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const searchInput = document.getElementById("deviceSearch");
+        const table = document.getElementById("devicesTable");
+
+        if (searchInput && table) {
+            searchInput.addEventListener("input", function () {
+                const term = this.value.toLowerCase();
+                const rows = table.querySelectorAll("tbody tr");
+
+                rows.forEach(row => {
+                    const text = row.innerText.toLowerCase();
+                    row.style.display = text.includes(term) ? "" : "none";
+                });
+            });
+        }
+    </script>
+}

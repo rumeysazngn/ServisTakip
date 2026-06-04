@@ -1,0 +1,438 @@
+﻿@model List<ServisTakip.Web.Models.AttachmentViewModel>
+
+@{
+    ViewData["Title"] = "Dosya Ekleri";
+
+    var apiRootUrl = ViewBag.ApiRootUrl as string ?? "";
+    int? serviceRecordId = ViewBag.ServiceRecordId as int?;
+    int? workOrderId = ViewBag.WorkOrderId as int?;
+
+    var totalFiles = Model.Count;
+    var imageFiles = Model.Count(x => x.ContentType.Contains("image"));
+    var pdfFiles = Model.Count(x => x.ContentType.Contains("pdf"));
+    var totalSize = Model.Sum(x => x.FileSize);
+
+    string FormatTotalSize(long size)
+    {
+        if (size < 1024)
+            return $"{size} B";
+
+        if (size < 1024 * 1024)
+            return $"{size / 1024.0:N1} KB";
+
+        return $"{size / 1024.0 / 1024.0:N1} MB";
+    }
+}
+
+<style>
+    .page-hero {
+        border-radius: 26px;
+        padding: 26px;
+        background: radial-gradient(circle at top right, rgba(13, 110, 253, .16), transparent 34%), linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+        border: 1px solid #e5e7eb;
+        box-shadow: 0 14px 38px rgba(15, 23, 42, .07);
+    }
+
+    .stat-card {
+        border: 0;
+        border-radius: 22px;
+        box-shadow: 0 14px 38px rgba(15, 23, 42, .07);
+        height: 100%;
+    }
+
+    .stat-icon {
+        width: 46px;
+        height: 46px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 21px;
+    }
+
+    .soft-blue {
+        background: rgba(13, 110, 253, .12);
+        color: #0d6efd;
+    }
+
+    .soft-green {
+        background: rgba(25, 135, 84, .13);
+        color: #198754;
+    }
+
+    .soft-red {
+        background: rgba(220, 53, 69, .13);
+        color: #dc3545;
+    }
+
+    .soft-dark {
+        background: rgba(33, 37, 41, .10);
+        color: #212529;
+    }
+
+    .file-card {
+        border: 0;
+        border-radius: 24px;
+        box-shadow: 0 14px 38px rgba(15, 23, 42, .08);
+        overflow: hidden;
+        height: 100%;
+        transition: all .2s ease;
+    }
+
+        .file-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 48px rgba(15, 23, 42, .13);
+        }
+
+    .file-preview {
+        height: 190px;
+        background: #f8fafc;
+        border-bottom: 1px solid #eef2f7;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+
+        .file-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+    .file-icon-large {
+        width: 76px;
+        height: 76px;
+        border-radius: 26px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 34px;
+        background: #fff;
+        box-shadow: 0 12px 28px rgba(15, 23, 42, .08);
+    }
+
+    .empty-state {
+        border-radius: 24px;
+        background: #f8fafc;
+        border: 1px dashed #cbd5e1;
+        padding: 52px;
+        text-align: center;
+    }
+
+    .btn-soft {
+        border-radius: 13px;
+        padding: 8px 12px;
+    }
+
+    .search-box {
+        border-radius: 16px;
+        border: 1px solid #e5e7eb;
+        padding: 11px 14px;
+    }
+
+        .search-box:focus {
+            box-shadow: 0 0 0 .25rem rgba(37, 99, 235, .10);
+            border-color: #93c5fd;
+        }
+
+    .file-name {
+        min-height: 48px;
+    }
+
+    .file-meta {
+        border-radius: 16px;
+        background: #f8fafc;
+        padding: 12px;
+    }
+
+    .data-card {
+        border: 0;
+        border-radius: 24px;
+        box-shadow: 0 14px 38px rgba(15, 23, 42, .08);
+        overflow: hidden;
+    }
+</style>
+
+<div class="page-hero mb-4">
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-start align-items-lg-center gap-3">
+        <div>
+            <div class="text-muted small mb-2">Dosya Yönetimi / Ekler</div>
+            <h3 class="fw-bold mb-1">Dosya Ekleri</h3>
+
+            @if (serviceRecordId.HasValue)
+            {
+                <p class="text-muted mb-0">
+                    Servis kaydı #@serviceRecordId.Value için yüklenen görsel ve PDF dosyaları.
+                </p>
+            }
+            else if (workOrderId.HasValue)
+            {
+                <p class="text-muted mb-0">
+                    İş emri #@workOrderId.Value için yüklenen görsel ve PDF dosyaları.
+                </p>
+            }
+            else
+            {
+                <p class="text-muted mb-0">
+                    Servis ve iş emirlerine bağlı dosya eklerini görüntüleyin.
+                </p>
+            }
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+            @if (serviceRecordId.HasValue)
+            {
+                <a asp-controller="ServiceRecords" asp-action="Index" class="btn btn-outline-secondary rounded-4">
+                    Servislere Dön
+                </a>
+
+                <a asp-controller="Attachments"
+                   asp-action="Upload"
+                   asp-route-serviceRecordId="@serviceRecordId.Value"
+                   class="btn btn-primary rounded-4 px-4">
+                    + Dosya Yükle
+                </a>
+            }
+
+            @if (workOrderId.HasValue)
+            {
+                <a asp-controller="WorkOrders" asp-action="Index" class="btn btn-outline-secondary rounded-4">
+                    İş Emirlerine Dön
+                </a>
+
+                <a asp-controller="Attachments"
+                   asp-action="Upload"
+                   asp-route-workOrderId="@workOrderId.Value"
+                   class="btn btn-primary rounded-4 px-4">
+                    + Dosya Yükle
+                </a>
+            }
+        </div>
+    </div>
+</div>
+
+@if (ViewBag.Error != null)
+{
+    <div class="alert alert-danger border-0 shadow-sm rounded-4">
+        @ViewBag.Error
+    </div>
+}
+
+<div class="row g-3 mb-4">
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="text-muted small">Toplam Dosya</div>
+                    <div class="h3 fw-bold mb-0">@totalFiles</div>
+                </div>
+                <div class="stat-icon soft-blue">📎</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="text-muted small">Görsel</div>
+                    <div class="h3 fw-bold mb-0">@imageFiles</div>
+                </div>
+                <div class="stat-icon soft-green">🖼️</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="text-muted small">PDF</div>
+                    <div class="h3 fw-bold mb-0">@pdfFiles</div>
+                </div>
+                <div class="stat-icon soft-red">📄</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="text-muted small">Toplam Boyut</div>
+                    <div class="h3 fw-bold mb-0">@FormatTotalSize(totalSize)</div>
+                </div>
+                <div class="stat-icon soft-dark">☁</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card data-card">
+    <div class="card-body p-0">
+
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 p-4 border-bottom">
+            <div>
+                <h5 class="fw-bold mb-1">Dosya Galerisi</h5>
+                <div class="text-muted small">
+                    Yüklenen görselleri önizleyin, PDF dosyalarını açın veya gereksiz dosyaları silin.
+                </div>
+            </div>
+
+            <div style="min-width:300px;">
+                <input type="text"
+                       id="fileSearch"
+                       class="form-control search-box"
+                       placeholder="Dosya adı veya yükleyen ara..." />
+            </div>
+        </div>
+
+        @if (Model.Count == 0)
+        {
+            <div class="p-4">
+                <div class="empty-state">
+                    <div class="display-5 mb-3">📎</div>
+                    <h5 class="fw-bold">Henüz dosya yüklenmemiş</h5>
+                    <p class="text-muted mb-4">
+                        Fotoğraf, servis formu veya PDF belge yükleyerek kayıt dosyasını zenginleştirebilirsiniz.
+                    </p>
+
+                    @if (serviceRecordId.HasValue)
+                    {
+                        <a asp-controller="Attachments"
+                           asp-action="Upload"
+                           asp-route-serviceRecordId="@serviceRecordId.Value"
+                           class="btn btn-primary rounded-4">
+                            Dosya Yükle
+                        </a>
+                    }
+
+                    @if (workOrderId.HasValue)
+                    {
+                        <a asp-controller="Attachments"
+                           asp-action="Upload"
+                           asp-route-workOrderId="@workOrderId.Value"
+                           class="btn btn-primary rounded-4">
+                            Dosya Yükle
+                        </a>
+                    }
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="p-4">
+                <div class="row g-3" id="filesGrid">
+                    @foreach (var file in Model)
+                    {
+                        var fileUrl = $"{apiRootUrl}{file.FilePath}";
+                        var isImage = file.ContentType.Contains("image");
+                        var isPdf = file.ContentType.Contains("pdf");
+
+                        <div class="col-xl-4 col-md-6 file-item">
+                            <div class="card file-card">
+
+                                <div class="file-preview">
+                                    @if (isImage)
+                                    {
+                                        <img src="@fileUrl" alt="@file.OriginalFileName" />
+                                    }
+                                    else if (isPdf)
+                                    {
+                                        <div class="file-icon-large text-danger">📄</div>
+                                    }
+                                    else
+                                    {
+                                        <div class="file-icon-large text-secondary">📎</div>
+                                    }
+                                </div>
+
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                                        <div class="file-name">
+                                            <div class="fw-bold file-search-text">@file.OriginalFileName</div>
+                                            <div class="small text-muted">@file.FileName</div>
+                                        </div>
+
+                                        @if (isImage)
+                                        {
+                                            <span class="badge rounded-pill bg-primary-subtle text-primary">Görsel</span>
+                                        }
+                                        else if (isPdf)
+                                        {
+                                            <span class="badge rounded-pill bg-danger-subtle text-danger">PDF</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge rounded-pill bg-secondary-subtle text-secondary">Dosya</span>
+                                        }
+                                    </div>
+
+                                    <div class="file-meta mb-3">
+                                        <div class="d-flex justify-content-between small mb-2">
+                                            <span class="text-muted">Boyut</span>
+                                            <strong>@file.FileSizeText</strong>
+                                        </div>
+
+                                        <div class="d-flex justify-content-between small mb-2">
+                                            <span class="text-muted">Yükleyen</span>
+                                            <strong class="file-search-text">@file.UploadedByUserName</strong>
+                                        </div>
+
+                                        <div class="d-flex justify-content-between small">
+                                            <span class="text-muted">Tarih</span>
+                                            <strong>@file.UploadedAt.ToString("dd.MM.yyyy HH:mm")</strong>
+                                        </div>
+                                    </div>
+
+                                    <div class="d-flex gap-2">
+                                        <a href="@fileUrl"
+                                           target="_blank"
+                                           class="btn btn-sm btn-outline-dark btn-soft flex-fill">
+                                            Aç
+                                        </a>
+
+                                        <form asp-controller="Attachments"
+                                              asp-action="Delete"
+                                              asp-route-id="@file.Id"
+                                              asp-route-serviceRecordId="@serviceRecordId"
+                                              asp-route-workOrderId="@workOrderId"
+                                              method="post"
+                                              class="flex-fill"
+                                              onsubmit="return confirm('Bu dosyayı silmek istediğinize emin misiniz?');">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger btn-soft w-100">
+                                                Sil
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const fileSearch = document.getElementById("fileSearch");
+        const filesGrid = document.getElementById("filesGrid");
+
+        if (fileSearch && filesGrid) {
+            fileSearch.addEventListener("input", function () {
+                const term = this.value.toLowerCase();
+                const items = filesGrid.querySelectorAll(".file-item");
+
+                items.forEach(item => {
+                    const text = item.innerText.toLowerCase();
+                    item.style.display = text.includes(term) ? "" : "none";
+                });
+            });
+        }
+    </script>
+}

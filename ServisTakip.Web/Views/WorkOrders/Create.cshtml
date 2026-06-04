@@ -1,0 +1,193 @@
+﻿@model ServisTakip.Web.Models.WorkOrderViewModel
+
+@{
+    ViewData["Title"] = "Yeni İş Emri";
+}
+
+<style>
+    .form-shell {
+        max-width: 1080px;
+        margin: 0 auto;
+    }
+
+    .form-hero {
+        border-radius: 26px;
+        padding: 26px;
+        background: radial-gradient(circle at top right, rgba(111, 66, 193, .16), transparent 34%), linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+        border: 1px solid #e5e7eb;
+        box-shadow: 0 14px 38px rgba(15, 23, 42, .07);
+    }
+
+    .form-card {
+        border: 0;
+        border-radius: 26px;
+        box-shadow: 0 14px 38px rgba(15, 23, 42, .08);
+        overflow: hidden;
+    }
+
+    .section-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        border-radius: 999px;
+        background: #f5f3ff;
+        color: #6f42c1;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .form-control, .form-select {
+        border-radius: 15px;
+        padding: 12px 14px;
+        border-color: #e5e7eb;
+    }
+
+        .form-control:focus, .form-select:focus {
+            box-shadow: 0 0 0 .25rem rgba(111, 66, 193, .10);
+            border-color: #c4b5fd;
+        }
+
+    .form-label {
+        font-weight: 700;
+        color: #334155;
+        font-size: 13px;
+    }
+
+    .helper-card {
+        border-radius: 22px;
+        background: #f8fafc;
+        border: 1px solid #eef2f7;
+        padding: 20px;
+    }
+
+    .action-bar {
+        background: #f8fafc;
+        border-top: 1px solid #eef2f7;
+        padding: 18px 24px;
+    }
+</style>
+
+<div class="form-shell">
+
+    <div class="form-hero mb-4">
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-start align-items-lg-center gap-3">
+            <div>
+                <div class="text-muted small mb-2">Teknik Operasyon / Yeni İş Emri</div>
+                <h3 class="fw-bold mb-1">Yeni İş Emri</h3>
+                <p class="text-muted mb-0">Servis kaydını teknisyene atayın ve teknik iş sürecini başlatın.</p>
+            </div>
+
+            <a asp-controller="WorkOrders" asp-action="Index" class="btn btn-outline-secondary rounded-4">
+                Geri Dön
+            </a>
+        </div>
+    </div>
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger border-0 shadow-sm rounded-4">
+            @ViewBag.Error
+        </div>
+    }
+
+    <div class="card form-card">
+        <form asp-action="Create" method="post">
+
+            <div class="card-body p-4">
+                <div class="section-pill mb-4">
+                    <span>🛠</span>
+                    <span>İş Emri Bilgileri</span>
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-lg-8">
+                        <div class="row g-3">
+
+                            <div class="col-md-6">
+                                <label class="form-label">Servis Kaydı</label>
+                                <select asp-for="ServiceRecordId" class="form-select">
+                                    <option value="">Servis kaydı seçiniz</option>
+                                    @foreach (var record in Model.ServiceRecords)
+                                    {
+                                        <option value="@record.Id">
+                                            @record.ServiceNumber - @record.CustomerName - @record.BrandName @record.ModelName
+                                        </option>
+                                    }
+                                </select>
+                                <span asp-validation-for="ServiceRecordId" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Teknisyen</label>
+                                <select asp-for="TechnicianId" class="form-select">
+                                    <option value="">Teknisyen seçiniz</option>
+                                    @foreach (var technician in Model.Technicians)
+                                    {
+                                        <option value="@technician.Id">@technician.FullName</option>
+                                    }
+                                </select>
+                                <span asp-validation-for="TechnicianId" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-12">
+                                <label class="form-label">İlk Teknik Not</label>
+                                <textarea asp-for="TechnicalNotes"
+                                          class="form-control"
+                                          rows="5"
+                                          placeholder="Teknisyen için ilk kontrol notları, yapılacak işlemler veya servis talimatları..."></textarea>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <div class="col-lg-4">
+                        <div class="helper-card h-100">
+                            <h6 class="fw-bold mb-3">İş Emri Akışı</h6>
+
+                            <div class="small text-muted mb-3">
+                                İş emri oluşturulduktan sonra teknisyen süreci başlatabilir, parça kullanabilir ve tamamlayabilir.
+                            </div>
+
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <span class="badge bg-primary-subtle text-primary">1</span>
+                                <span class="small">Servis kaydı seç</span>
+                            </div>
+
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <span class="badge bg-primary-subtle text-primary">2</span>
+                                <span class="small">Teknisyen ata</span>
+                            </div>
+
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <span class="badge bg-primary-subtle text-primary">3</span>
+                                <span class="small">İş emrini oluştur</span>
+                            </div>
+
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="badge bg-primary-subtle text-primary">4</span>
+                                <span class="small">Başlat / tamamla / parça kullan</span>
+                            </div>
+
+                            <div class="alert alert-info border-0 rounded-4 mt-4 mb-0 small">
+                                Parça kullanımı iş emrine bağlı tutulur ve stok otomatik güncellenir.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="action-bar d-flex justify-content-end gap-2">
+                <a asp-controller="WorkOrders" asp-action="Index" class="btn btn-outline-secondary rounded-4">
+                    Vazgeç
+                </a>
+
+                <button type="submit" class="btn btn-primary rounded-4 px-4">
+                    İş Emri Oluştur
+                </button>
+            </div>
+
+        </form>
+    </div>
+
+</div>

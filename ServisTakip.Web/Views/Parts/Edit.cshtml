@@ -1,0 +1,320 @@
+﻿@model ServisTakip.Web.Models.PartViewModel
+
+@{
+    ViewData["Title"] = "Parça Düzenle";
+
+    var isLowStock = Model.StockQuantity <= Model.MinimumStockLevel;
+    var stockValue = Model.StockQuantity * Model.UnitPrice;
+}
+
+<style>
+    .form-shell {
+        max-width: 1080px;
+        margin: 0 auto;
+    }
+
+    .form-hero {
+        border-radius: 26px;
+        padding: 26px;
+        background: radial-gradient(circle at top right, rgba(25, 135, 84, .14), transparent 34%), linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+        border: 1px solid #e5e7eb;
+        box-shadow: 0 14px 38px rgba(15, 23, 42, .07);
+    }
+
+    .form-card {
+        border: 0;
+        border-radius: 26px;
+        box-shadow: 0 14px 38px rgba(15, 23, 42, .08);
+        overflow: hidden;
+    }
+
+    .section-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        border-radius: 999px;
+        background: #ecfdf5;
+        color: #198754;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .form-control, .form-select {
+        border-radius: 15px;
+        padding: 12px 14px;
+        border-color: #e5e7eb;
+    }
+
+        .form-control:focus, .form-select:focus {
+            box-shadow: 0 0 0 .25rem rgba(25, 135, 84, .10);
+            border-color: #86efac;
+        }
+
+    .form-label {
+        font-weight: 700;
+        color: #334155;
+        font-size: 13px;
+    }
+
+    .profile-card {
+        border-radius: 22px;
+        background: #f8fafc;
+        border: 1px solid #eef2f7;
+        padding: 20px;
+    }
+
+    .part-avatar-large {
+        width: 76px;
+        height: 76px;
+        border-radius: 26px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: #ecfdf5;
+        color: #198754;
+        font-size: 34px;
+    }
+
+    .summary-card {
+        border-radius: 22px;
+        background: linear-gradient(135deg, #111827 0%, #1f2937 100%);
+        color: white;
+        padding: 22px;
+        box-shadow: 0 18px 42px rgba(15, 23, 42, .16);
+    }
+
+    .summary-value {
+        font-size: 30px;
+        font-weight: 800;
+        letter-spacing: -.03em;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .action-bar {
+        background: #f8fafc;
+        border-top: 1px solid #eef2f7;
+        padding: 18px 24px;
+    }
+
+    .money-input {
+        font-weight: 700;
+    }
+</style>
+
+<div class="form-shell">
+
+    <div class="form-hero mb-4">
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-start align-items-lg-center gap-3">
+            <div>
+                <div class="text-muted small mb-2">Stok Yönetimi / Parça Güncelleme</div>
+                <h3 class="fw-bold mb-1">Parça Düzenle</h3>
+                <p class="text-muted mb-0">
+                    @Model.PartCode kodlu yedek parça bilgisini güncelleyin.
+                </p>
+            </div>
+
+            <a asp-controller="Parts" asp-action="Index" class="btn btn-outline-secondary rounded-4">
+                Geri Dön
+            </a>
+        </div>
+    </div>
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger border-0 shadow-sm rounded-4">
+            @ViewBag.Error
+        </div>
+    }
+
+    <div class="card form-card">
+        <form asp-action="Edit" method="post">
+
+            <input type="hidden" asp-for="Id" />
+            <input type="hidden" asp-for="CreatedAt" />
+
+            <div class="card-body p-4">
+                <div class="section-pill mb-4">
+                    <span>✎</span>
+                    <span>Parça Güncelleme</span>
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-lg-8">
+                        <div class="row g-3">
+
+                            <div class="col-md-6">
+                                <label class="form-label">Parça Kodu</label>
+                                <input asp-for="PartCode" class="form-control" />
+                                <span asp-validation-for="PartCode" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Parça Adı</label>
+                                <input asp-for="Name" class="form-control" />
+                                <span asp-validation-for="Name" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label">Stok Miktarı</label>
+                                <input asp-for="StockQuantity"
+                                       type="number"
+                                       min="0"
+                                       class="form-control"
+                                       id="stockInput" />
+                                <span asp-validation-for="StockQuantity" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label">Minimum Stok</label>
+                                <input asp-for="MinimumStockLevel"
+                                       type="number"
+                                       min="0"
+                                       class="form-control"
+                                       id="minStockInput" />
+                                <span asp-validation-for="MinimumStockLevel" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label">Birim Fiyat</label>
+                                <input asp-for="UnitPrice"
+                                       type="number"
+                                       step="0.01"
+                                       min="0"
+                                       class="form-control money-input"
+                                       id="unitPriceInput" />
+                                <span asp-validation-for="UnitPrice" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Durum</label>
+                                <select asp-for="IsActive" class="form-select">
+                                    <option value="true">Aktif</option>
+                                    <option value="false">Pasif</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Güncel Stok Değeri</label>
+                                <input type="text"
+                                       class="form-control money-input"
+                                       id="stockValueInput"
+                                       readonly />
+                            </div>
+
+                            <div class="col-md-12">
+                                @if (isLowStock)
+                                {
+                                    <div class="alert alert-danger border-0 rounded-4 mb-0">
+                                        <div class="fw-semibold">Kritik stok uyarısı</div>
+                                        <div class="small">
+                                            Bu parça minimum stok seviyesine eşit veya altında.
+                                        </div>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="alert alert-success border-0 rounded-4 mb-0">
+                                        <div class="fw-semibold">Stok durumu normal</div>
+                                        <div class="small">
+                                            Bu parça şu anda kritik stok seviyesinde değil.
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <div class="col-lg-4">
+                        <div class="summary-card mb-3">
+                            <div class="text-white-50 small mb-1">Stok Değeri</div>
+                            <div class="summary-value" id="summaryValue">@stockValue.ToString("N2") ₺</div>
+                            <div class="text-white-50 small mt-2">
+                                Stok miktarı × birim fiyat.
+                            </div>
+                        </div>
+
+                        <div class="profile-card">
+                            <div class="text-center mb-4">
+                                <div class="part-avatar-large mb-3">📦</div>
+                                <h6 class="fw-bold mb-1">@Model.Name</h6>
+                                <div class="text-muted small">@Model.PartCode</div>
+                            </div>
+
+                            <div class="d-flex justify-content-between py-2 border-bottom">
+                                <span class="small text-muted">Parça ID</span>
+                                <strong>@Model.Id</strong>
+                            </div>
+
+                            <div class="d-flex justify-content-between py-2 border-bottom">
+                                <span class="small text-muted">Stok</span>
+                                <strong>@Model.StockQuantity adet</strong>
+                            </div>
+
+                            <div class="d-flex justify-content-between py-2 border-bottom">
+                                <span class="small text-muted">Minimum</span>
+                                <strong>@Model.MinimumStockLevel adet</strong>
+                            </div>
+
+                            <div class="d-flex justify-content-between py-2">
+                                <span class="small text-muted">Durum</span>
+                                @if (isLowStock)
+                                {
+                                    <span class="badge rounded-pill bg-danger-subtle text-danger">Kritik</span>
+                                }
+                                else
+                                {
+                                    <span class="badge rounded-pill bg-success-subtle text-success">Normal</span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="action-bar d-flex justify-content-end gap-2">
+                <a asp-controller="Parts" asp-action="Index" class="btn btn-outline-secondary rounded-4">
+                    Vazgeç
+                </a>
+
+                <button type="submit" class="btn btn-primary rounded-4 px-4">
+                    Güncelle
+                </button>
+            </div>
+
+        </form>
+    </div>
+
+</div>
+
+@section Scripts {
+    <script>
+        const stockInput = document.getElementById("stockInput");
+        const unitPriceInput = document.getElementById("unitPriceInput");
+        const summaryValue = document.getElementById("summaryValue");
+        const stockValueInput = document.getElementById("stockValueInput");
+
+        function formatCurrency(value) {
+            return value.toLocaleString("tr-TR", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }) + " ₺";
+        }
+
+        function calculateStockValue() {
+            const stock = parseFloat(stockInput.value || "0");
+            const price = parseFloat(unitPriceInput.value || "0");
+            const total = stock * price;
+            const formatted = formatCurrency(total);
+
+            summaryValue.innerText = formatted;
+            stockValueInput.value = formatted;
+        }
+
+        if (stockInput) stockInput.addEventListener("input", calculateStockValue);
+        if (unitPriceInput) unitPriceInput.addEventListener("input", calculateStockValue);
+
+        calculateStockValue();
+    </script>
+}

@@ -1,0 +1,205 @@
+﻿@model ServisTakip.Web.Models.DeviceViewModel
+
+@{
+    ViewData["Title"] = "Yeni Cihaz";
+}
+
+<style>
+    .form-shell {
+        max-width: 1080px;
+        margin: 0 auto;
+    }
+
+    .form-hero {
+        border-radius: 26px;
+        padding: 26px;
+        background: radial-gradient(circle at top right, rgba(14, 165, 233, .16), transparent 34%), linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+        border: 1px solid #e5e7eb;
+        box-shadow: 0 14px 38px rgba(15, 23, 42, .07);
+    }
+
+    .form-card {
+        border: 0;
+        border-radius: 26px;
+        box-shadow: 0 14px 38px rgba(15, 23, 42, .08);
+        overflow: hidden;
+    }
+
+    .section-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        border-radius: 999px;
+        background: #eff6ff;
+        color: #2563eb;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .form-control, .form-select {
+        border-radius: 15px;
+        padding: 12px 14px;
+        border-color: #e5e7eb;
+    }
+
+        .form-control:focus, .form-select:focus {
+            box-shadow: 0 0 0 .25rem rgba(37, 99, 235, .10);
+            border-color: #93c5fd;
+        }
+
+    .form-label {
+        font-weight: 700;
+        color: #334155;
+        font-size: 13px;
+    }
+
+    .helper-card {
+        border-radius: 22px;
+        background: #f8fafc;
+        border: 1px solid #eef2f7;
+        padding: 20px;
+    }
+
+    .action-bar {
+        background: #f8fafc;
+        border-top: 1px solid #eef2f7;
+        padding: 18px 24px;
+    }
+</style>
+
+<div class="form-shell">
+
+    <div class="form-hero mb-4">
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-start align-items-lg-center gap-3">
+            <div>
+                <div class="text-muted small mb-2">Varlık Yönetimi / Yeni Cihaz</div>
+                <h3 class="fw-bold mb-1">Yeni Cihaz</h3>
+                <p class="text-muted mb-0">Müşteriye ait cihaz bilgilerini ve garanti durumunu kaydedin.</p>
+            </div>
+
+            <a asp-controller="Devices" asp-action="Index" class="btn btn-outline-secondary rounded-4">
+                Geri Dön
+            </a>
+        </div>
+    </div>
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger border-0 shadow-sm rounded-4">
+            @ViewBag.Error
+        </div>
+    }
+
+    <div class="card form-card">
+        <form asp-action="Create" method="post">
+
+            <div class="card-body p-4">
+                <div class="section-pill mb-4">
+                    <span>💻</span>
+                    <span>Cihaz Bilgileri</span>
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-lg-8">
+                        <div class="row g-3">
+
+                            <div class="col-md-6">
+                                <label class="form-label">Müşteri</label>
+                                <select asp-for="CustomerId" class="form-select">
+                                    <option value="">Müşteri seçiniz</option>
+                                    @foreach (var customer in Model.Customers)
+                                    {
+                                        <option value="@customer.Id">@customer.FullName</option>
+                                    }
+                                </select>
+                                <span asp-validation-for="CustomerId" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Marka</label>
+                                <select asp-for="BrandId" class="form-select">
+                                    <option value="">Marka seçiniz</option>
+                                    @foreach (var brand in Model.Brands)
+                                    {
+                                        <option value="@brand.Id">@brand.Name</option>
+                                    }
+                                </select>
+                                <span asp-validation-for="BrandId" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Model</label>
+                                <select asp-for="ModelId" class="form-select">
+                                    <option value="">Model seçiniz</option>
+                                    @foreach (var deviceModel in Model.DeviceModels)
+                                    {
+                                        <option value="@deviceModel.Id">@deviceModel.Name</option>
+                                    }
+                                </select>
+                                <span asp-validation-for="ModelId" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Seri No</label>
+                                <input asp-for="SerialNumber" class="form-control" placeholder="Cihaz seri numarası" />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Satın Alma Tarihi</label>
+                                <input asp-for="PurchaseDate" type="date" class="form-control" />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">Garanti Bitiş Tarihi</label>
+                                <input asp-for="WarrantyEndDate" type="date" class="form-control" />
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <div class="col-lg-4">
+                        <div class="helper-card h-100">
+                            <h6 class="fw-bold mb-3">Kayıt İpuçları</h6>
+
+                            <div class="small text-muted mb-3">
+                                Cihaz kaydı oluşturulduktan sonra bu cihaz için servis kaydı açabilirsiniz.
+                            </div>
+
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <span class="badge bg-primary-subtle text-primary">1</span>
+                                <span class="small">Müşteri seç</span>
+                            </div>
+
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <span class="badge bg-primary-subtle text-primary">2</span>
+                                <span class="small">Marka ve model belirle</span>
+                            </div>
+
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <span class="badge bg-primary-subtle text-primary">3</span>
+                                <span class="small">Seri no ve garanti bilgilerini gir</span>
+                            </div>
+
+                            <div class="alert alert-info border-0 rounded-4 mt-4 mb-0 small">
+                                Garanti bitiş tarihi girilirse liste ekranında garanti durumu otomatik gösterilir.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="action-bar d-flex justify-content-end gap-2">
+                <a asp-controller="Devices" asp-action="Index" class="btn btn-outline-secondary rounded-4">
+                    Vazgeç
+                </a>
+
+                <button type="submit" class="btn btn-primary rounded-4 px-4">
+                    Kaydet
+                </button>
+            </div>
+
+        </form>
+    </div>
+
+</div>

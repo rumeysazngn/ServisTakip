@@ -1,0 +1,304 @@
+﻿@model ServisTakip.Web.Models.InvoiceViewModel
+
+@{
+    ViewData["Title"] = "Fatura Detayı";
+
+    var subTotal = Model.LaborAmount + Model.PartAmount;
+}
+
+<style>
+    .detail-shell {
+        max-width: 1120px;
+        margin: 0 auto;
+    }
+
+    .invoice-document {
+        border: 0;
+        border-radius: 28px;
+        box-shadow: 0 18px 48px rgba(15, 23, 42, .10);
+        overflow: hidden;
+        background: #fff;
+    }
+
+    .invoice-head {
+        background: radial-gradient(circle at top right, rgba(25, 135, 84, .24), transparent 34%), linear-gradient(135deg, #111827 0%, #1f2937 100%);
+        color: white;
+        padding: 34px;
+    }
+
+    .invoice-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border-radius: 999px;
+        padding: 8px 13px;
+        background: rgba(255, 255, 255, .12);
+        color: rgba(255, 255, 255, .85);
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .invoice-number {
+        font-size: 34px;
+        font-weight: 800;
+        letter-spacing: -.03em;
+        margin-bottom: 0;
+    }
+
+    .info-card {
+        border-radius: 22px;
+        background: #f8fafc;
+        border: 1px solid #eef2f7;
+        padding: 20px;
+        height: 100%;
+    }
+
+    .table-modern thead th {
+        color: #64748b;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: .04em;
+        border-bottom: 1px solid #eef2f7;
+        background: #f8fafc;
+        padding-top: 14px;
+        padding-bottom: 14px;
+    }
+
+    .table-modern td {
+        border-bottom: 1px solid #f1f5f9;
+        padding-top: 16px;
+        padding-bottom: 16px;
+        vertical-align: middle;
+    }
+
+    .amount-text {
+        font-variant-numeric: tabular-nums;
+    }
+
+    .total-card {
+        border-radius: 24px;
+        background: linear-gradient(135deg, #ecfdf5 0%, #f8fafc 100%);
+        border: 1px solid #bbf7d0;
+        padding: 22px;
+    }
+
+    .total-line {
+        display: flex;
+        justify-content: space-between;
+        padding: 9px 0;
+        border-bottom: 1px solid rgba(15, 23, 42, .08);
+    }
+
+        .total-line:last-child {
+            border-bottom: 0;
+        }
+
+    .grand-total {
+        font-size: 28px;
+        font-weight: 800;
+        letter-spacing: -.03em;
+        color: #198754;
+    }
+
+    .action-btn {
+        border-radius: 14px;
+        padding: 10px 16px;
+    }
+
+    @@media print {
+        body {
+            background: white !important;
+        }
+
+        .app-sidebar,
+        .app-topbar,
+        .no-print {
+            display: none !important;
+        }
+
+        .app-main {
+            margin-left: 0 !important;
+            width: 100% !important;
+        }
+
+        .content-wrap {
+            padding: 0 !important;
+        }
+
+        .invoice-document {
+            box-shadow: none !important;
+            border-radius: 0 !important;
+        }
+    }
+</style>
+
+<div class="detail-shell">
+
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-start align-items-lg-center gap-3 mb-4 no-print">
+        <div>
+            <div class="text-muted small mb-1">Finans / Fatura Detayı</div>
+            <h3 class="fw-bold mb-0">Fatura Detayı</h3>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+            <a asp-controller="Invoices" asp-action="Index" class="btn btn-outline-secondary action-btn">
+                Geri Dön
+            </a>
+
+            <button type="button" onclick="window.print()" class="btn btn-dark action-btn">
+                Yazdır
+            </button>
+
+            @if (!Model.IsPaid)
+            {
+                <form asp-controller="Invoices"
+                      asp-action="MarkAsPaid"
+                      asp-route-id="@Model.Id"
+                      method="post"
+                      class="d-inline"
+                      onsubmit="return confirm('Bu faturayı ödendi olarak işaretlemek istediğinize emin misiniz?');">
+                    <button type="submit" class="btn btn-success action-btn">
+                        Ödendi Olarak İşaretle
+                    </button>
+                </form>
+            }
+        </div>
+    </div>
+
+    <div class="invoice-document">
+
+        <div class="invoice-head">
+            <div class="d-flex flex-column flex-lg-row justify-content-between gap-4">
+                <div>
+                    <div class="invoice-badge mb-3">
+                        <span>🧾</span>
+                        <span>Servis Takip Faturası</span>
+                    </div>
+
+                    <h2 class="invoice-number">@Model.InvoiceNumber</h2>
+
+                    <div class="text-white-50 mt-2">
+                        Servis No: @Model.ServiceNumber
+                    </div>
+                </div>
+
+                <div class="text-lg-end">
+                    @if (Model.IsPaid)
+                    {
+                        <span class="badge rounded-pill bg-success px-3 py-2">Ödendi</span>
+                    }
+                    else
+                    {
+                        <span class="badge rounded-pill bg-warning text-dark px-3 py-2">Bekliyor</span>
+                    }
+
+                    <div class="mt-3 text-white-50 small">Fatura Tarihi</div>
+                    <div class="fs-5 fw-semibold">@Model.InvoiceDate.ToString("dd.MM.yyyy")</div>
+
+                    @if (Model.PaidDate.HasValue)
+                    {
+                        <div class="mt-2 text-white-50 small">Ödeme Tarihi</div>
+                        <div class="fw-semibold">@Model.PaidDate.Value.ToString("dd.MM.yyyy HH:mm")</div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="p-4 p-lg-5">
+
+            <div class="row g-3 mb-4">
+                <div class="col-lg-6">
+                    <div class="info-card">
+                        <div class="text-muted small mb-2">Müşteri</div>
+                        <h5 class="fw-bold mb-1">@Model.CustomerName</h5>
+                        <div class="text-muted small">Servis kaydı üzerinden oluşturulmuştur.</div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="info-card">
+                        <div class="text-muted small mb-2">Fatura Bilgisi</div>
+                        <div class="d-flex justify-content-between py-1">
+                            <span>Fatura No</span>
+                            <strong>@Model.InvoiceNumber</strong>
+                        </div>
+                        <div class="d-flex justify-content-between py-1">
+                            <span>Servis No</span>
+                            <strong>@Model.ServiceNumber</strong>
+                        </div>
+                        <div class="d-flex justify-content-between py-1">
+                            <span>Durum</span>
+                            <strong>@Model.PaymentStatus</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-responsive mb-4">
+                <table class="table table-modern align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Açıklama</th>
+                            <th class="text-end">Tutar</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">İşçilik Bedeli</div>
+                                <div class="small text-muted">Teknik servis işçilik tutarı</div>
+                            </td>
+                            <td class="text-end amount-text">@Model.LaborAmount.ToString("N2") ₺</td>
+                        </tr>
+
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">Kullanılan Parçalar</div>
+                                <div class="small text-muted">İş emrinde kullanılan yedek parçalar</div>
+                            </td>
+                            <td class="text-end amount-text">@Model.PartAmount.ToString("N2") ₺</td>
+                        </tr>
+
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">KDV</div>
+                                <div class="small text-muted">KDV oranı: %@Model.VatRate.ToString("N2")</div>
+                            </td>
+                            <td class="text-end amount-text">@Model.VatAmount.ToString("N2") ₺</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="row justify-content-end">
+                <div class="col-lg-5">
+                    <div class="total-card">
+                        <div class="total-line">
+                            <span class="text-muted">Ara Toplam</span>
+                            <strong class="amount-text">@subTotal.ToString("N2") ₺</strong>
+                        </div>
+
+                        <div class="total-line">
+                            <span class="text-muted">KDV (%@Model.VatRate.ToString("N2"))</span>
+                            <strong class="amount-text">@Model.VatAmount.ToString("N2") ₺</strong>
+                        </div>
+
+                        <div class="total-line align-items-center">
+                            <span class="fw-bold">Genel Toplam</span>
+                            <span class="grand-total amount-text">@Model.TotalAmount.ToString("N2") ₺</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="alert alert-light border rounded-4 mt-4 mb-0">
+                <div class="fw-semibold">Not</div>
+                <div class="small text-muted">
+                    Bu fatura Servis Takip sistemi üzerinden otomatik oluşturulmuştur.
+                    Tahsilat durumu sistem üzerinden güncellenebilir.
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>

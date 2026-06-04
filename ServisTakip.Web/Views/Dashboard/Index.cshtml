@@ -1,0 +1,578 @@
+﻿@model ServisTakip.Web.Models.DashboardStatsViewModel
+
+@{
+    ViewData["Title"] = "Dashboard";
+
+    var totalService = Model.TotalServiceRecords;
+    var completedRate = totalService > 0
+        ? Math.Round((decimal)Model.CompletedServiceRecords / totalService * 100, 1)
+        : 0;
+
+    var pendingRate = totalService > 0
+        ? Math.Round((decimal)Model.PendingServiceRecords / totalService * 100, 1)
+        : 0;
+
+    var inProgressRate = totalService > 0
+        ? Math.Round((decimal)Model.InProgressServiceRecords / totalService * 100, 1)
+        : 0;
+}
+
+<style>
+    .dashboard-hero {
+        position: relative;
+        overflow: hidden;
+        border-radius: 28px;
+        padding: 30px;
+        color: #fff;
+        background: radial-gradient(circle at top right, rgba(59, 130, 246, .42), transparent 32%), linear-gradient(135deg, #0f172a 0%, #111827 45%, #1e293b 100%);
+        box-shadow: 0 22px 55px rgba(15, 23, 42, .22);
+    }
+
+        .dashboard-hero::before {
+            content: "";
+            position: absolute;
+            width: 260px;
+            height: 260px;
+            right: -90px;
+            bottom: -110px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, .08);
+        }
+
+    .hero-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 13px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, .12);
+        color: rgba(255, 255, 255, .85);
+        font-size: 13px;
+        backdrop-filter: blur(10px);
+    }
+
+    .kpi-card {
+        border: 0;
+        border-radius: 24px;
+        box-shadow: 0 14px 38px rgba(15, 23, 42, .08);
+        transition: all .2s ease;
+        overflow: hidden;
+        height: 100%;
+    }
+
+        .kpi-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 48px rgba(15, 23, 42, .13);
+        }
+
+    .kpi-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 23px;
+        flex-shrink: 0;
+    }
+
+    .soft-blue {
+        background: rgba(13, 110, 253, .12);
+        color: #0d6efd;
+    }
+
+    .soft-green {
+        background: rgba(25, 135, 84, .13);
+        color: #198754;
+    }
+
+    .soft-orange {
+        background: rgba(255, 193, 7, .20);
+        color: #b58100;
+    }
+
+    .soft-red {
+        background: rgba(220, 53, 69, .13);
+        color: #dc3545;
+    }
+
+    .soft-purple {
+        background: rgba(111, 66, 193, .13);
+        color: #6f42c1;
+    }
+
+    .soft-dark {
+        background: rgba(33, 37, 41, .10);
+        color: #212529;
+    }
+
+    .panel-card {
+        border: 0;
+        border-radius: 24px;
+        box-shadow: 0 14px 38px rgba(15, 23, 42, .08);
+        height: 100%;
+    }
+
+    .progress-modern {
+        height: 10px;
+        border-radius: 999px;
+        background: #eef2f7;
+    }
+
+        .progress-modern .progress-bar {
+            border-radius: 999px;
+        }
+
+    .quick-action {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 18px;
+        border-radius: 18px;
+        background: #f8fafc;
+        color: #111827;
+        text-decoration: none;
+        transition: all .2s ease;
+        border: 1px solid #eef2f7;
+    }
+
+        .quick-action:hover {
+            background: #111827;
+            color: #fff;
+            transform: translateX(4px);
+        }
+
+        .quick-action span {
+            color: inherit;
+        }
+
+    .status-line {
+        padding: 15px 0;
+        border-bottom: 1px solid #eef2f7;
+    }
+
+        .status-line:last-child {
+            border-bottom: none;
+        }
+
+    .amount-text {
+        font-variant-numeric: tabular-nums;
+    }
+
+    .section-title {
+        font-weight: 700;
+        letter-spacing: -.02em;
+    }
+
+    .muted-label {
+        color: #6b7280;
+        font-size: 13px;
+    }
+</style>
+
+@if (ViewBag.Error != null)
+{
+    <div class="alert alert-danger border-0 shadow-sm rounded-4">
+        @ViewBag.Error
+    </div>
+}
+
+<div class="dashboard-hero mb-4">
+    <div class="position-relative">
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-start gap-4">
+            <div>
+                <div class="hero-badge mb-3">
+                    <span>●</span>
+                    <span>Servis Takip Yönetim Paneli</span>
+                </div>
+
+                <h2 class="fw-bold mb-2">Operasyon Dashboard</h2>
+
+                <p class="mb-0 text-white-50" style="max-width: 680px;">
+                    Müşteri, servis, stok ve fatura süreçlerini tek ekrandan takip edin.
+                    Güncel operasyon durumunuzu hızlıca analiz edin.
+                </p>
+            </div>
+
+            <div class="text-lg-end">
+                <div class="text-white-50 small">Bugün</div>
+                <div class="fs-5 fw-semibold">@DateTime.Now.ToString("dd.MM.yyyy")</div>
+                <div class="text-white-50 small">@DateTime.Now.ToString("HH:mm")</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+
+    <div class="col-xl-3 col-md-6">
+        <div class="card kpi-card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="muted-label">Toplam Müşteri</div>
+                        <div class="display-6 fw-bold mb-0">@Model.TotalCustomers</div>
+                    </div>
+                    <div class="kpi-icon soft-blue">👥</div>
+                </div>
+                <div class="mt-3 small text-muted">
+                    Sistemde kayıtlı aktif müşteri sayısı.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="card kpi-card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="muted-label">Toplam Servis</div>
+                        <div class="display-6 fw-bold mb-0">@Model.TotalServiceRecords</div>
+                    </div>
+                    <div class="kpi-icon soft-purple">🛠️</div>
+                </div>
+                <div class="mt-3 small text-muted">
+                    Açılmış toplam servis kaydı.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="card kpi-card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="muted-label">Bekleyen Servis</div>
+                        <div class="display-6 fw-bold mb-0">@Model.PendingServiceRecords</div>
+                    </div>
+                    <div class="kpi-icon soft-orange">⏳</div>
+                </div>
+                <div class="mt-3">
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span class="text-muted">Bekleme Oranı</span>
+                        <strong>@pendingRate%</strong>
+                    </div>
+                    <div class="progress progress-modern">
+                        <div class="progress-bar bg-warning" style="width:@pendingRate%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="card kpi-card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="muted-label">Devam Eden</div>
+                        <div class="display-6 fw-bold mb-0">@Model.InProgressServiceRecords</div>
+                    </div>
+                    <div class="kpi-icon soft-blue">⚙️</div>
+                </div>
+                <div class="mt-3">
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span class="text-muted">Aktif İş Oranı</span>
+                        <strong>@inProgressRate%</strong>
+                    </div>
+                    <div class="progress progress-modern">
+                        <div class="progress-bar bg-primary" style="width:@inProgressRate%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="row g-3 mb-4">
+
+    <div class="col-xl-3 col-md-6">
+        <div class="card kpi-card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="muted-label">Tamamlanan</div>
+                        <div class="display-6 fw-bold mb-0">@Model.CompletedServiceRecords</div>
+                    </div>
+                    <div class="kpi-icon soft-green">✅</div>
+                </div>
+                <div class="mt-3">
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span class="text-muted">Tamamlanma Oranı</span>
+                        <strong>@completedRate%</strong>
+                    </div>
+                    <div class="progress progress-modern">
+                        <div class="progress-bar bg-success" style="width:@completedRate%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="card kpi-card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="muted-label">Parça Bekleyen</div>
+                        <div class="display-6 fw-bold mb-0">@Model.WaitingPartServiceRecords</div>
+                    </div>
+                    <div class="kpi-icon soft-orange">📦</div>
+                </div>
+                <div class="mt-3 small text-muted">
+                    Yedek parça bekleyen servis kayıtları.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="card kpi-card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="muted-label">Düşük Stok</div>
+                        <div class="display-6 fw-bold mb-0">@Model.LowStockParts</div>
+                    </div>
+                    <div class="kpi-icon soft-red">⚠️</div>
+                </div>
+                <div class="mt-3 small text-muted">
+                    Minimum stok seviyesine düşen parçalar.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="card kpi-card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="muted-label">Bekleyen Fatura</div>
+                        <div class="display-6 fw-bold mb-0">@Model.PendingInvoices</div>
+                    </div>
+                    <div class="kpi-icon soft-dark">🧾</div>
+                </div>
+                <div class="mt-3 small text-muted">
+                    Ödeme bekleyen fatura sayısı.
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="row g-3">
+
+    <div class="col-lg-8">
+        <div class="card panel-card">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-start mb-4">
+                    <div>
+                        <h5 class="section-title mb-1">Servis Operasyon Özeti</h5>
+                        <div class="text-muted small">
+                            Servis kayıtlarının genel dağılımı ve operasyon sağlığı.
+                        </div>
+                    </div>
+
+                    <a asp-controller="ServiceRecords" asp-action="Index" class="btn btn-sm btn-outline-primary">
+                        Servisleri Gör
+                    </a>
+                </div>
+
+                <div class="status-line">
+                    <div class="d-flex justify-content-between mb-2">
+                        <div>
+                            <div class="fw-semibold">Tamamlanan Servisler</div>
+                            <div class="small text-muted">Başarıyla kapatılan kayıtlar</div>
+                        </div>
+                        <div class="fw-bold">@Model.CompletedServiceRecords / @Model.TotalServiceRecords</div>
+                    </div>
+                    <div class="progress progress-modern">
+                        <div class="progress-bar bg-success" style="width:@completedRate%"></div>
+                    </div>
+                </div>
+
+                <div class="status-line">
+                    <div class="d-flex justify-content-between mb-2">
+                        <div>
+                            <div class="fw-semibold">Devam Eden Servisler</div>
+                            <div class="small text-muted">Teknik işlem süreci devam eden kayıtlar</div>
+                        </div>
+                        <div class="fw-bold">@Model.InProgressServiceRecords</div>
+                    </div>
+                    <div class="progress progress-modern">
+                        <div class="progress-bar bg-primary" style="width:@inProgressRate%"></div>
+                    </div>
+                </div>
+
+                <div class="status-line">
+                    <div class="d-flex justify-content-between mb-2">
+                        <div>
+                            <div class="fw-semibold">Bekleyen Servisler</div>
+                            <div class="small text-muted">Henüz işlem bekleyen veya sırada olan kayıtlar</div>
+                        </div>
+                        <div class="fw-bold">@Model.PendingServiceRecords</div>
+                    </div>
+                    <div class="progress progress-modern">
+                        <div class="progress-bar bg-warning" style="width:@pendingRate%"></div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card panel-card">
+            <div class="card-body p-4">
+                <h5 class="section-title mb-1">Finansal Özet</h5>
+                <div class="text-muted small mb-4">
+                    Bu ay elde edilen servis geliri.
+                </div>
+
+                <div class="p-4 rounded-4 bg-light mb-3">
+                    <div class="text-muted small">Bu Ayki Gelir</div>
+                    <div class="display-6 fw-bold amount-text">
+                        @Model.MonthlyRevenue.ToString("N2") ₺
+                    </div>
+                </div>
+
+                <div class="d-grid gap-2">
+                    <a asp-controller="Invoices" asp-action="Index" class="btn btn-dark">
+                        Faturaları Görüntüle
+                    </a>
+
+                    <a asp-controller="Reports" asp-action="Index" class="btn btn-outline-secondary">
+                        Detaylı Raporlar
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="row g-3 mt-1">
+
+    <div class="col-lg-4">
+        <div class="card panel-card">
+            <div class="card-body p-4">
+                <h5 class="section-title mb-3">Hızlı İşlemler</h5>
+
+                <div class="d-grid gap-2">
+                    <a asp-controller="Customers" asp-action="Create" class="quick-action">
+                        <span>Yeni Müşteri</span>
+                        <strong>→</strong>
+                    </a>
+
+                    <a asp-controller="Devices" asp-action="Create" class="quick-action">
+                        <span>Yeni Cihaz</span>
+                        <strong>→</strong>
+                    </a>
+
+                    <a asp-controller="ServiceRecords" asp-action="Create" class="quick-action">
+                        <span>Yeni Servis Kaydı</span>
+                        <strong>→</strong>
+                    </a>
+
+                    <a asp-controller="WorkOrders" asp-action="Create" class="quick-action">
+                        <span>Yeni İş Emri</span>
+                        <strong>→</strong>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card panel-card">
+            <div class="card-body p-4">
+                <h5 class="section-title mb-3">Operasyon Uyarıları</h5>
+
+                @if (Model.LowStockParts > 0)
+                {
+                    <div class="alert alert-danger border-0 rounded-4">
+                        <div class="fw-semibold">Düşük stok uyarısı</div>
+                        <div class="small">
+                            @Model.LowStockParts parça minimum stok seviyesine düşmüş.
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-success border-0 rounded-4">
+                        <div class="fw-semibold">Stok durumu iyi</div>
+                        <div class="small">
+                            Kritik seviyede parça bulunmuyor.
+                        </div>
+                    </div>
+                }
+
+                @if (Model.WaitingPartServiceRecords > 0)
+                {
+                    <div class="alert alert-warning border-0 rounded-4">
+                        <div class="fw-semibold">Parça bekleyen servisler</div>
+                        <div class="small">
+                            @Model.WaitingPartServiceRecords servis kaydı parça bekliyor.
+                        </div>
+                    </div>
+                }
+
+                @if (Model.PendingInvoices > 0)
+                {
+                    <div class="alert alert-info border-0 rounded-4 mb-0">
+                        <div class="fw-semibold">Bekleyen faturalar</div>
+                        <div class="small">
+                            @Model.PendingInvoices fatura için tahsilat bekleniyor.
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card panel-card">
+            <div class="card-body p-4">
+                <h5 class="section-title mb-3">Sistem Durumu</h5>
+
+                <div class="status-line d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="fw-semibold">Müşteri Yönetimi</div>
+                        <div class="small text-muted">Aktif</div>
+                    </div>
+                    <span class="badge bg-success">Çalışıyor</span>
+                </div>
+
+                <div class="status-line d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="fw-semibold">Servis Süreci</div>
+                        <div class="small text-muted">Aktif</div>
+                    </div>
+                    <span class="badge bg-success">Çalışıyor</span>
+                </div>
+
+                <div class="status-line d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="fw-semibold">Stok Takibi</div>
+                        <div class="small text-muted">Otomatik düşüm aktif</div>
+                    </div>
+                    <span class="badge bg-success">Çalışıyor</span>
+                </div>
+
+                <div class="status-line d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="fw-semibold">Faturalama</div>
+                        <div class="small text-muted">Aktif</div>
+                    </div>
+                    <span class="badge bg-success">Çalışıyor</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>

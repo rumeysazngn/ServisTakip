@@ -1,0 +1,377 @@
+﻿@model List<ServisTakip.Web.Models.PartViewModel>
+
+@{
+    ViewData["Title"] = "Parçalar / Stok";
+
+    var totalParts = Model.Count;
+    var totalStock = Model.Sum(x => x.StockQuantity);
+    var lowStockParts = Model.Count(x => x.StockQuantity <= x.MinimumStockLevel);
+    var totalStockValue = Model.Sum(x => x.StockQuantity * x.UnitPrice);
+}
+
+<style>
+    .page-hero {
+        border-radius: 26px;
+        padding: 26px;
+        background: radial-gradient(circle at top right, rgba(245, 158, 11, .18), transparent 34%), linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+        border: 1px solid #e5e7eb;
+        box-shadow: 0 14px 38px rgba(15, 23, 42, .07);
+    }
+
+    .stat-card {
+        border: 0;
+        border-radius: 22px;
+        box-shadow: 0 14px 38px rgba(15, 23, 42, .07);
+        height: 100%;
+    }
+
+    .stat-icon {
+        width: 46px;
+        height: 46px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 21px;
+    }
+
+    .soft-blue {
+        background: rgba(13, 110, 253, .12);
+        color: #0d6efd;
+    }
+
+    .soft-orange {
+        background: rgba(255, 193, 7, .20);
+        color: #b58100;
+    }
+
+    .soft-red {
+        background: rgba(220, 53, 69, .13);
+        color: #dc3545;
+    }
+
+    .soft-green {
+        background: rgba(25, 135, 84, .13);
+        color: #198754;
+    }
+
+    .data-card {
+        border: 0;
+        border-radius: 24px;
+        box-shadow: 0 14px 38px rgba(15, 23, 42, .08);
+        overflow: hidden;
+    }
+
+    .table-modern thead th {
+        color: #64748b;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: .04em;
+        border-bottom: 1px solid #eef2f7;
+        background: #f8fafc;
+        padding-top: 14px;
+        padding-bottom: 14px;
+    }
+
+    .table-modern td {
+        border-bottom: 1px solid #f1f5f9;
+        padding-top: 15px;
+        padding-bottom: 15px;
+        vertical-align: middle;
+    }
+
+    .part-avatar {
+        width: 44px;
+        height: 44px;
+        border-radius: 16px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: #fff7ed;
+        color: #f59e0b;
+        font-size: 20px;
+        flex-shrink: 0;
+    }
+
+    .empty-state {
+        border-radius: 22px;
+        background: #f8fafc;
+        border: 1px dashed #cbd5e1;
+        padding: 46px;
+        text-align: center;
+    }
+
+    .btn-soft {
+        border-radius: 13px;
+        padding: 8px 12px;
+    }
+
+    .search-box {
+        border-radius: 16px;
+        border: 1px solid #e5e7eb;
+        padding: 11px 14px;
+    }
+
+        .search-box:focus {
+            box-shadow: 0 0 0 .25rem rgba(245, 158, 11, .12);
+            border-color: #fcd34d;
+        }
+
+    .amount-text {
+        font-variant-numeric: tabular-nums;
+    }
+
+    .stock-progress {
+        height: 8px;
+        border-radius: 999px;
+        background: #eef2f7;
+        overflow: hidden;
+    }
+
+    .stock-progress-bar {
+        height: 100%;
+        border-radius: 999px;
+    }
+
+    .stock-ok {
+        background: #198754;
+    }
+
+    .stock-low {
+        background: #dc3545;
+    }
+</style>
+
+<div class="page-hero mb-4">
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-start align-items-lg-center gap-3">
+        <div>
+            <div class="text-muted small mb-2">Stok Yönetimi / Yedek Parçalar</div>
+            <h3 class="fw-bold mb-1">Parçalar / Stok Yönetimi</h3>
+            <p class="text-muted mb-0">
+                Yedek parça stoklarını, minimum stok seviyelerini ve stok değerlerini yönetin.
+            </p>
+        </div>
+
+        <a asp-controller="Parts" asp-action="Create" class="btn btn-primary rounded-4 px-4">
+            + Yeni Parça
+        </a>
+    </div>
+</div>
+
+@if (ViewBag.Error != null)
+{
+    <div class="alert alert-danger border-0 shadow-sm rounded-4">
+        @ViewBag.Error
+    </div>
+}
+
+<div class="row g-3 mb-4">
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="text-muted small">Toplam Parça</div>
+                    <div class="h3 fw-bold mb-0">@totalParts</div>
+                </div>
+                <div class="stat-icon soft-blue">📦</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="text-muted small">Toplam Stok</div>
+                    <div class="h3 fw-bold mb-0">@totalStock</div>
+                </div>
+                <div class="stat-icon soft-orange">#</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="text-muted small">Kritik Stok</div>
+                    <div class="h3 fw-bold mb-0">@lowStockParts</div>
+                </div>
+                <div class="stat-icon soft-red">⚠️</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="text-muted small">Stok Değeri</div>
+                    <div class="h3 fw-bold mb-0 amount-text">@totalStockValue.ToString("N2") ₺</div>
+                </div>
+                <div class="stat-icon soft-green">₺</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card data-card">
+    <div class="card-body p-0">
+
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 p-4 border-bottom">
+            <div>
+                <h5 class="fw-bold mb-1">Parça Listesi</h5>
+                <div class="text-muted small">
+                    Stok adedi minimum stok seviyesine eşit veya altındaysa kritik olarak işaretlenir.
+                </div>
+            </div>
+
+            <div style="min-width:300px;">
+                <input type="text"
+                       id="partSearch"
+                       class="form-control search-box"
+                       placeholder="Parça kodu veya adı ara..." />
+            </div>
+        </div>
+
+        @if (Model.Count == 0)
+        {
+            <div class="p-4">
+                <div class="empty-state">
+                    <div class="display-5 mb-3">📦</div>
+                    <h5 class="fw-bold">Henüz parça kaydı yok</h5>
+                    <p class="text-muted mb-4">İlk yedek parça kaydını oluşturarak stok takibini başlatabilirsiniz.</p>
+                    <a asp-controller="Parts" asp-action="Create" class="btn btn-primary rounded-4">
+                        Yeni Parça Oluştur
+                    </a>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover table-modern align-middle mb-0" id="partsTable">
+                    <thead>
+                        <tr>
+                            <th>Parça</th>
+                            <th>Kod</th>
+                            <th>Stok</th>
+                            <th>Minimum</th>
+                            <th>Birim Fiyat</th>
+                            <th>Stok Değeri</th>
+                            <th>Durum</th>
+                            <th class="text-end">İşlemler</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var part in Model)
+                        {
+                            var isLowStock = part.StockQuantity <= part.MinimumStockLevel;
+                            var stockValue = part.StockQuantity * part.UnitPrice;
+
+                            var progressWidth = part.MinimumStockLevel <= 0
+                            ? 100
+                            : Math.Min(100, Math.Round((decimal)part.StockQuantity / part.MinimumStockLevel * 100, 0));
+
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center gap-3">
+                                        <div class="part-avatar">📦</div>
+                                        <div>
+                                            <div class="fw-semibold">@part.Name</div>
+                                            <div class="small text-muted">ID: @part.Id</div>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <span class="badge rounded-pill bg-dark-subtle text-dark">
+                                        @part.PartCode
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <div class="fw-bold">@part.StockQuantity adet</div>
+                                    <div class="stock-progress mt-2">
+                                        <div class="stock-progress-bar @(isLowStock ? "stock-low" : "stock-ok")"
+                                             style="width:@progressWidth%">
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td>@part.MinimumStockLevel adet</td>
+
+                                <td class="amount-text">@part.UnitPrice.ToString("N2") ₺</td>
+
+                                <td class="fw-semibold amount-text">@stockValue.ToString("N2") ₺</td>
+
+                                <td>
+                                    @if (isLowStock)
+                                    {
+                                        <span class="badge rounded-pill bg-danger-subtle text-danger">
+                                            Kritik Stok
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge rounded-pill bg-success-subtle text-success">
+                                            Normal
+                                        </span>
+                                    }
+                                </td>
+
+                                <td class="text-end">
+                                    <a asp-controller="Parts"
+                                       asp-action="Edit"
+                                       asp-route-id="@part.Id"
+                                       class="btn btn-sm btn-outline-primary btn-soft">
+                                        Düzenle
+                                    </a>
+
+                                    <form asp-controller="Parts"
+                                          asp-action="Delete"
+                                          asp-route-id="@part.Id"
+                                          method="post"
+                                          class="d-inline"
+                                          onsubmit="return confirm('Bu parçayı silmek istediğinize emin misiniz?');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger btn-soft">
+                                            Sil
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+
+                    <tfoot>
+                        <tr>
+                            <th colspan="5" class="text-end bg-light">Toplam Stok Değeri</th>
+                            <th class="bg-light amount-text">@totalStockValue.ToString("N2") ₺</th>
+                            <th colspan="2" class="bg-light"></th>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        }
+
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const searchInput = document.getElementById("partSearch");
+        const table = document.getElementById("partsTable");
+
+        if (searchInput && table) {
+            searchInput.addEventListener("input", function () {
+                const term = this.value.toLowerCase();
+                const rows = table.querySelectorAll("tbody tr");
+
+                rows.forEach(row => {
+                    const text = row.innerText.toLowerCase();
+                    row.style.display = text.includes(term) ? "" : "none";
+                });
+            });
+        }
+    </script>
+}

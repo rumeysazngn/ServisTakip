@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="ServisTakip.Api/ServisTakip.Api.csproj" />
+  <Project Path="ServisTakip.Application/ServisTakip.Application.csproj" />
+  <Project Path="ServisTakip.Domain/ServisTakip.Domain.csproj" />
+  <Project Path="ServisTakip.Infrastructure/ServisTakip.Infrastructure.csproj" />
+  <Project Path="ServisTakip.Web/ServisTakip.Web.csproj" />
+</Solution>

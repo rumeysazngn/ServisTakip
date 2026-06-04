@@ -1,0 +1,346 @@
+﻿@model ServisTakip.Web.Models.AttachmentUploadViewModel
+
+@{
+    ViewData["Title"] = "Dosya Yükle";
+}
+
+<style>
+    .form-shell {
+        max-width: 980px;
+        margin: 0 auto;
+    }
+
+    .form-hero {
+        border-radius: 26px;
+        padding: 26px;
+        background: radial-gradient(circle at top right, rgba(13, 110, 253, .16), transparent 34%), linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+        border: 1px solid #e5e7eb;
+        box-shadow: 0 14px 38px rgba(15, 23, 42, .07);
+    }
+
+    .form-card {
+        border: 0;
+        border-radius: 26px;
+        box-shadow: 0 14px 38px rgba(15, 23, 42, .08);
+        overflow: hidden;
+    }
+
+    .section-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        border-radius: 999px;
+        background: #eff6ff;
+        color: #2563eb;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .upload-zone {
+        border: 2px dashed #cbd5e1;
+        border-radius: 24px;
+        padding: 38px;
+        background: #f8fafc;
+        text-align: center;
+        transition: all .2s ease;
+        cursor: pointer;
+    }
+
+        .upload-zone:hover {
+            background: #eff6ff;
+            border-color: #93c5fd;
+        }
+
+    .upload-icon {
+        width: 82px;
+        height: 82px;
+        border-radius: 28px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: #fff;
+        color: #2563eb;
+        font-size: 38px;
+        box-shadow: 0 12px 28px rgba(15, 23, 42, .08);
+        margin-bottom: 18px;
+    }
+
+    .form-control {
+        border-radius: 15px;
+        padding: 12px 14px;
+        border-color: #e5e7eb;
+    }
+
+        .form-control:focus {
+            box-shadow: 0 0 0 .25rem rgba(37, 99, 235, .10);
+            border-color: #93c5fd;
+        }
+
+    .form-label {
+        font-weight: 700;
+        color: #334155;
+        font-size: 13px;
+    }
+
+    .helper-card {
+        border-radius: 22px;
+        background: #f8fafc;
+        border: 1px solid #eef2f7;
+        padding: 20px;
+    }
+
+    .summary-card {
+        border-radius: 22px;
+        background: linear-gradient(135deg, #111827 0%, #1f2937 100%);
+        color: white;
+        padding: 22px;
+        box-shadow: 0 18px 42px rgba(15, 23, 42, .16);
+    }
+
+    .action-bar {
+        background: #f8fafc;
+        border-top: 1px solid #eef2f7;
+        padding: 18px 24px;
+    }
+
+    .file-preview-box {
+        display: none;
+        border-radius: 18px;
+        background: white;
+        border: 1px solid #e5e7eb;
+        padding: 16px;
+        margin-top: 18px;
+        text-align: left;
+    }
+
+    .file-preview-icon {
+        width: 46px;
+        height: 46px;
+        border-radius: 16px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: #eff6ff;
+        color: #2563eb;
+        font-size: 22px;
+        flex-shrink: 0;
+    }
+</style>
+
+<div class="form-shell">
+
+    <div class="form-hero mb-4">
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-start align-items-lg-center gap-3">
+            <div>
+                <div class="text-muted small mb-2">Dosya Yönetimi / Yükleme</div>
+                <h3 class="fw-bold mb-1">Dosya Yükle</h3>
+                <p class="text-muted mb-0">
+                    @Model.RelatedTitle için fotoğraf, servis formu veya PDF belge yükleyin.
+                </p>
+            </div>
+
+            @if (Model.ServiceRecordId.HasValue)
+            {
+                <a asp-controller="Attachments"
+                   asp-action="ByServiceRecord"
+                   asp-route-serviceRecordId="@Model.ServiceRecordId.Value"
+                   class="btn btn-outline-secondary rounded-4">
+                    Geri Dön
+                </a>
+            }
+
+            @if (Model.WorkOrderId.HasValue)
+            {
+                <a asp-controller="Attachments"
+                   asp-action="ByWorkOrder"
+                   asp-route-workOrderId="@Model.WorkOrderId.Value"
+                   class="btn btn-outline-secondary rounded-4">
+                    Geri Dön
+                </a>
+            }
+        </div>
+    </div>
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger border-0 shadow-sm rounded-4">
+            @ViewBag.Error
+        </div>
+    }
+
+    <div class="card form-card">
+        <form asp-action="Upload" method="post" enctype="multipart/form-data">
+
+            <input type="hidden" asp-for="ServiceRecordId" />
+            <input type="hidden" asp-for="WorkOrderId" />
+            <input type="hidden" asp-for="RelatedTitle" />
+
+            <div class="card-body p-4">
+                <div class="section-pill mb-4">
+                    <span>📎</span>
+                    <span>Dosya Bilgileri</span>
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-lg-8">
+
+                        <label class="form-label">Dosya Seçimi</label>
+
+                        <label class="upload-zone w-100" for="fileInput">
+                            <div class="upload-icon">☁</div>
+                            <h5 class="fw-bold mb-2">Dosyayı seçin</h5>
+                            <p class="text-muted mb-3">
+                                JPG, JPEG, PNG, WEBP veya PDF dosyası yükleyebilirsiniz.
+                            </p>
+
+                            <span class="btn btn-primary rounded-4 px-4">
+                                Dosya Seç
+                            </span>
+
+                            <input asp-for="File"
+                                   type="file"
+                                   class="d-none"
+                                   id="fileInput"
+                                   accept=".jpg,.jpeg,.png,.webp,.pdf" />
+                        </label>
+
+                        <span asp-validation-for="File" class="text-danger small"></span>
+
+                        <div class="file-preview-box" id="filePreviewBox">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="file-preview-icon" id="filePreviewIcon">📎</div>
+                                <div class="flex-grow-1">
+                                    <div class="fw-bold" id="fileName">Dosya adı</div>
+                                    <div class="small text-muted" id="fileSize">Dosya boyutu</div>
+                                </div>
+                                <span class="badge rounded-pill bg-primary-subtle text-primary" id="fileType">
+                                    Dosya
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-info border-0 rounded-4 mt-4 mb-0">
+                            <div class="fw-semibold">Yükleme bilgisi</div>
+                            <div class="small">
+                                Dosya yüklendikten sonra ilgili servis veya iş emri altında görüntülenebilir.
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="col-lg-4">
+                        <div class="summary-card mb-3">
+                            <div class="text-white-50 small mb-1">Bağlı Kayıt</div>
+                            <div class="h5 fw-bold mb-1">@Model.RelatedTitle</div>
+                            <div class="text-white-50 small">
+                                Dosya bu kayıt ile ilişkilendirilecek.
+                            </div>
+                        </div>
+
+                        <div class="helper-card">
+                            <h6 class="fw-bold mb-3">Desteklenen Dosyalar</h6>
+
+                            <div class="d-flex justify-content-between py-2 border-bottom">
+                                <span class="small text-muted">Görseller</span>
+                                <strong class="small">JPG, PNG, WEBP</strong>
+                            </div>
+
+                            <div class="d-flex justify-content-between py-2 border-bottom">
+                                <span class="small text-muted">Belgeler</span>
+                                <strong class="small">PDF</strong>
+                            </div>
+
+                            <div class="d-flex justify-content-between py-2">
+                                <span class="small text-muted">Kullanım</span>
+                                <strong class="small">Servis arşivi</strong>
+                            </div>
+
+                            <div class="alert alert-warning border-0 rounded-4 mt-4 mb-0 small">
+                                Büyük boyutlu dosyalar yükleme süresini artırabilir.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="action-bar d-flex justify-content-end gap-2">
+                @if (Model.ServiceRecordId.HasValue)
+                {
+                    <a asp-controller="Attachments"
+                       asp-action="ByServiceRecord"
+                       asp-route-serviceRecordId="@Model.ServiceRecordId.Value"
+                       class="btn btn-outline-secondary rounded-4">
+                        Vazgeç
+                    </a>
+                }
+
+                @if (Model.WorkOrderId.HasValue)
+                {
+                    <a asp-controller="Attachments"
+                       asp-action="ByWorkOrder"
+                       asp-route-workOrderId="@Model.WorkOrderId.Value"
+                       class="btn btn-outline-secondary rounded-4">
+                        Vazgeç
+                    </a>
+                }
+
+                <button type="submit" class="btn btn-primary rounded-4 px-4">
+                    Dosyayı Yükle
+                </button>
+            </div>
+
+        </form>
+    </div>
+
+</div>
+
+@section Scripts {
+    <script>
+        const fileInput = document.getElementById("fileInput");
+        const filePreviewBox = document.getElementById("filePreviewBox");
+        const fileName = document.getElementById("fileName");
+        const fileSize = document.getElementById("fileSize");
+        const fileType = document.getElementById("fileType");
+        const filePreviewIcon = document.getElementById("filePreviewIcon");
+
+        function formatSize(bytes) {
+            if (bytes < 1024) return bytes + " B";
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+            return (bytes / 1024 / 1024).toFixed(1) + " MB";
+        }
+
+        if (fileInput) {
+            fileInput.addEventListener("change", function () {
+                const file = this.files[0];
+
+                if (!file) {
+                    filePreviewBox.style.display = "none";
+                    return;
+                }
+
+                filePreviewBox.style.display = "block";
+                fileName.innerText = file.name;
+                fileSize.innerText = formatSize(file.size);
+
+                const lowerName = file.name.toLowerCase();
+
+                if (file.type.includes("image")) {
+                    fileType.innerText = "Görsel";
+                    fileType.className = "badge rounded-pill bg-primary-subtle text-primary";
+                    filePreviewIcon.innerText = "🖼️";
+                }
+                else if (file.type.includes("pdf") || lowerName.endsWith(".pdf")) {
+                    fileType.innerText = "PDF";
+                    fileType.className = "badge rounded-pill bg-danger-subtle text-danger";
+                    filePreviewIcon.innerText = "📄";
+                }
+                else {
+                    fileType.innerText = "Dosya";
+                    fileType.className = "badge rounded-pill bg-secondary-subtle text-secondary";
+                    filePreviewIcon.innerText = "📎";
+                }
+            });
+        }
+    </script>
+}

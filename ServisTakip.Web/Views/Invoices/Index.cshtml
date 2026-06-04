@@ -1,0 +1,409 @@
+﻿@model List<ServisTakip.Web.Models.InvoiceViewModel>
+
+@{
+    ViewData["Title"] = "Faturalar";
+
+    var totalInvoices = Model.Count;
+    var paidInvoices = Model.Count(x => x.IsPaid);
+    var pendingInvoices = Model.Count(x => !x.IsPaid);
+    var totalAmount = Model.Sum(x => x.TotalAmount);
+    var paidAmount = Model.Where(x => x.IsPaid).Sum(x => x.TotalAmount);
+    var pendingAmount = Model.Where(x => !x.IsPaid).Sum(x => x.TotalAmount);
+}
+
+<style>
+    .page-hero {
+        border-radius: 26px;
+        padding: 26px;
+        background: radial-gradient(circle at top right, rgba(25, 135, 84, .16), transparent 34%), linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+        border: 1px solid #e5e7eb;
+        box-shadow: 0 14px 38px rgba(15, 23, 42, .07);
+    }
+
+    .stat-card {
+        border: 0;
+        border-radius: 22px;
+        box-shadow: 0 14px 38px rgba(15, 23, 42, .07);
+        height: 100%;
+    }
+
+    .stat-icon {
+        width: 46px;
+        height: 46px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 21px;
+    }
+
+    .soft-blue {
+        background: rgba(13, 110, 253, .12);
+        color: #0d6efd;
+    }
+
+    .soft-green {
+        background: rgba(25, 135, 84, .13);
+        color: #198754;
+    }
+
+    .soft-orange {
+        background: rgba(255, 193, 7, .20);
+        color: #b58100;
+    }
+
+    .soft-red {
+        background: rgba(220, 53, 69, .13);
+        color: #dc3545;
+    }
+
+    .data-card {
+        border: 0;
+        border-radius: 24px;
+        box-shadow: 0 14px 38px rgba(15, 23, 42, .08);
+        overflow: hidden;
+    }
+
+    .table-modern thead th {
+        color: #64748b;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: .04em;
+        border-bottom: 1px solid #eef2f7;
+        background: #f8fafc;
+        padding-top: 14px;
+        padding-bottom: 14px;
+    }
+
+    .table-modern td {
+        border-bottom: 1px solid #f1f5f9;
+        padding-top: 15px;
+        padding-bottom: 15px;
+        vertical-align: middle;
+    }
+
+    .invoice-avatar {
+        width: 44px;
+        height: 44px;
+        border-radius: 16px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: #ecfdf5;
+        color: #198754;
+        font-size: 20px;
+        flex-shrink: 0;
+    }
+
+    .empty-state {
+        border-radius: 22px;
+        background: #f8fafc;
+        border: 1px dashed #cbd5e1;
+        padding: 46px;
+        text-align: center;
+    }
+
+    .btn-soft {
+        border-radius: 13px;
+        padding: 8px 12px;
+    }
+
+    .search-box {
+        border-radius: 16px;
+        border: 1px solid #e5e7eb;
+        padding: 11px 14px;
+    }
+
+        .search-box:focus {
+            box-shadow: 0 0 0 .25rem rgba(25, 135, 84, .10);
+            border-color: #86efac;
+        }
+
+    .amount-text {
+        font-variant-numeric: tabular-nums;
+    }
+
+    .finance-strip {
+        border-radius: 22px;
+        background: linear-gradient(135deg, #111827 0%, #1f2937 100%);
+        color: white;
+        box-shadow: 0 18px 42px rgba(15, 23, 42, .16);
+        overflow: hidden;
+    }
+
+    .finance-item {
+        padding: 22px;
+        border-right: 1px solid rgba(255, 255, 255, .08);
+    }
+
+        .finance-item:last-child {
+            border-right: 0;
+        }
+
+    @@media (max-width: 991.98px) {
+        .finance-item {
+            border-right: 0;
+            border-bottom: 1px solid rgba(255, 255, 255, .08);
+        }
+
+            .finance-item:last-child {
+                border-bottom: 0;
+            }
+    }
+</style>
+
+<div class="page-hero mb-4">
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-start align-items-lg-center gap-3">
+        <div>
+            <div class="text-muted small mb-2">Finans / Faturalama</div>
+            <h3 class="fw-bold mb-1">Faturalar</h3>
+            <p class="text-muted mb-0">
+                Tamamlanan servis kayıtları için fatura oluşturun, ödeme ve tahsilat durumlarını takip edin.
+            </p>
+        </div>
+
+        <a asp-controller="Invoices" asp-action="Create" class="btn btn-primary rounded-4 px-4">
+            + Yeni Fatura
+        </a>
+    </div>
+</div>
+
+@if (ViewBag.Error != null)
+{
+    <div class="alert alert-danger border-0 shadow-sm rounded-4">
+        @ViewBag.Error
+    </div>
+}
+
+<div class="finance-strip mb-4">
+    <div class="row g-0">
+        <div class="col-lg-4">
+            <div class="finance-item">
+                <div class="text-white-50 small">Toplam Fatura Tutarı</div>
+                <div class="h3 fw-bold amount-text mb-0">@totalAmount.ToString("N2") ₺</div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="finance-item">
+                <div class="text-white-50 small">Tahsil Edilen</div>
+                <div class="h3 fw-bold amount-text mb-0 text-success">@paidAmount.ToString("N2") ₺</div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="finance-item">
+                <div class="text-white-50 small">Bekleyen Tahsilat</div>
+                <div class="h3 fw-bold amount-text mb-0 text-warning">@pendingAmount.ToString("N2") ₺</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="text-muted small">Toplam Fatura</div>
+                    <div class="h3 fw-bold mb-0">@totalInvoices</div>
+                </div>
+                <div class="stat-icon soft-blue">🧾</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="text-muted small">Ödenen</div>
+                    <div class="h3 fw-bold mb-0">@paidInvoices</div>
+                </div>
+                <div class="stat-icon soft-green">✓</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="text-muted small">Bekleyen</div>
+                    <div class="h3 fw-bold mb-0">@pendingInvoices</div>
+                </div>
+                <div class="stat-icon soft-orange">⏳</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="text-muted small">Ortalama Fatura</div>
+                    <div class="h3 fw-bold mb-0 amount-text">
+                        @(totalInvoices > 0 ? (totalAmount / totalInvoices).ToString("N2") : "0,00") ₺
+                    </div>
+                </div>
+                <div class="stat-icon soft-red">₺</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card data-card">
+    <div class="card-body p-0">
+
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 p-4 border-bottom">
+            <div>
+                <h5 class="fw-bold mb-1">Fatura Listesi</h5>
+                <div class="text-muted small">Faturaları görüntüleyin, detaylarına gidin veya ödendi olarak işaretleyin.</div>
+            </div>
+
+            <div style="min-width:300px;">
+                <input type="text"
+                       id="invoiceSearch"
+                       class="form-control search-box"
+                       placeholder="Fatura no, servis no veya müşteri ara..." />
+            </div>
+        </div>
+
+        @if (Model.Count == 0)
+        {
+            <div class="p-4">
+                <div class="empty-state">
+                    <div class="display-5 mb-3">🧾</div>
+                    <h5 class="fw-bold">Henüz fatura yok</h5>
+                    <p class="text-muted mb-4">Tamamlanan servis kayıtları için fatura oluşturabilirsiniz.</p>
+                    <a asp-controller="Invoices" asp-action="Create" class="btn btn-primary rounded-4">
+                        Yeni Fatura Oluştur
+                    </a>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover table-modern align-middle mb-0" id="invoicesTable">
+                    <thead>
+                        <tr>
+                            <th>Fatura</th>
+                            <th>Servis</th>
+                            <th>Müşteri</th>
+                            <th>Tarih</th>
+                            <th>Ara Toplam</th>
+                            <th>KDV</th>
+                            <th>Toplam</th>
+                            <th>Durum</th>
+                            <th class="text-end">İşlemler</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var invoice in Model)
+                        {
+                            var subTotal = invoice.LaborAmount + invoice.PartAmount;
+
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center gap-3">
+                                        <div class="invoice-avatar">🧾</div>
+                                        <div>
+                                            <div class="fw-semibold">@invoice.InvoiceNumber</div>
+                                            <div class="small text-muted">ID: @invoice.Id</div>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td>@invoice.ServiceNumber</td>
+
+                                <td>@invoice.CustomerName</td>
+
+                                <td>@invoice.InvoiceDate.ToString("dd.MM.yyyy")</td>
+
+                                <td class="amount-text">@subTotal.ToString("N2") ₺</td>
+
+                                <td class="amount-text">@invoice.VatAmount.ToString("N2") ₺</td>
+
+                                <td class="fw-bold amount-text">@invoice.TotalAmount.ToString("N2") ₺</td>
+
+                                <td>
+                                    @if (invoice.IsPaid)
+                                    {
+                                        <span class="badge rounded-pill bg-success-subtle text-success">Ödendi</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge rounded-pill bg-warning-subtle text-warning">Bekliyor</span>
+                                    }
+                                </td>
+
+                                <td class="text-end">
+                                    <a asp-controller="Invoices"
+                                       asp-action="Details"
+                                       asp-route-id="@invoice.Id"
+                                       class="btn btn-sm btn-outline-dark btn-soft">
+                                        Detay
+                                    </a>
+
+                                    @if (!invoice.IsPaid)
+                                    {
+                                        <form asp-controller="Invoices"
+                                              asp-action="MarkAsPaid"
+                                              asp-route-id="@invoice.Id"
+                                              method="post"
+                                              class="d-inline"
+                                              onsubmit="return confirm('Bu faturayı ödendi olarak işaretlemek istediğinize emin misiniz?');">
+                                            <button type="submit" class="btn btn-sm btn-outline-success btn-soft">
+                                                Ödendi
+                                            </button>
+                                        </form>
+                                    }
+
+                                    <form asp-controller="Invoices"
+                                          asp-action="Delete"
+                                          asp-route-id="@invoice.Id"
+                                          method="post"
+                                          class="d-inline"
+                                          onsubmit="return confirm('Bu faturayı silmek istediğinize emin misiniz?');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger btn-soft">
+                                            Sil
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+
+                    <tfoot>
+                        <tr>
+                            <th colspan="6" class="text-end bg-light">Genel Toplam</th>
+                            <th class="bg-light amount-text">@totalAmount.ToString("N2") ₺</th>
+                            <th colspan="2" class="bg-light"></th>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        }
+
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const searchInput = document.getElementById("invoiceSearch");
+        const table = document.getElementById("invoicesTable");
+
+        if (searchInput && table) {
+            searchInput.addEventListener("input", function () {
+                const term = this.value.toLowerCase();
+                const rows = table.querySelectorAll("tbody tr");
+
+                rows.forEach(row => {
+                    const text = row.innerText.toLowerCase();
+                    row.style.display = text.includes(term) ? "" : "none";
+                });
+            });
+        }
+    </script>
+}
