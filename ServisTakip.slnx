@@ -1,4 +1,7 @@
 <Solution>
+  <Folder Name="/Solution Items/">
+    <File Path=".gitignore" />
+  </Folder>
   <Project Path="ServisTakip.Api/ServisTakip.Api.csproj" />
   <Project Path="ServisTakip.Application/ServisTakip.Application.csproj" />
   <Project Path="ServisTakip.Domain/ServisTakip.Domain.csproj" />

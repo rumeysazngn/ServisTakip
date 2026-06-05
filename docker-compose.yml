@@ -1,0 +1,74 @@
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: servistakip-sqlserver
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "ServisTakip_2026!"
+      MSSQL_PID: "Developer"
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+    restart: unless-stopped
+
+  servistakip-api:
+    build:
+      context: .
+      dockerfile: ServisTakip.Api/Dockerfile
+    container_name: servistakip-api
+    depends_on:
+      - sqlserver
+    environment:
+      ASPNETCORE_ENVIRONMENT: "Docker"
+      ASPNETCORE_URLS: "http://+:8080"
+
+      ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=ServisTakipDb;User Id=sa;Password=ServisTakip_2026!;TrustServerCertificate=True;"
+
+      Jwt__Key: "ServisTakipJwtSecretKey_2026_CokGizli_EnAz32Karakter"
+      Jwt__Issuer: "ServisTakipApi"
+      Jwt__Audience: "ServisTakipClient"
+      Jwt__ExpireMinutes: "120"
+
+      Automation__ApiKey: "ServisTakipAutomationKey_2026_CokGizli"
+
+      N8n__Enabled: "true"
+      N8n__ServiceStatusWebhookUrl: "http://n8n:5678/webhook/service-status-changed"
+    ports:
+      - "7130:8080"
+    restart: unless-stopped
+
+  servistakip-web:
+    build:
+      context: .
+      dockerfile: ServisTakip.Web/Dockerfile
+    container_name: servistakip-web
+    depends_on:
+      - servistakip-api
+    environment:
+      ASPNETCORE_ENVIRONMENT: "Docker"
+      ASPNETCORE_URLS: "http://+:8080"
+
+      ApiSettings__BaseUrl: "http://servistakip-api:8080/api/"
+    ports:
+      - "7055:8080"
+    restart: unless-stopped
+
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: servistakip-n8n
+    ports:
+      - "5678:5678"
+    environment:
+      N8N_HOST: "localhost"
+      N8N_PORT: "5678"
+      N8N_PROTOCOL: "http"
+      WEBHOOK_URL: "http://localhost:5678/"
+      NODE_ENV: "production"
+    volumes:
+      - n8n_data:/home/node/.n8n
+    restart: unless-stopped
+
+volumes:
+  sqlserver_data:
+  n8n_data:
